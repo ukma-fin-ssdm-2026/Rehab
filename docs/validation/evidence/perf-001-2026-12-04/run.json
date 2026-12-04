@@ -1,0 +1,49 @@
+{
+  "code_sha": "e66d89a476529d86c3bd24a2af07916b5c7a1cfd",
+  "base_sha": "2871e5ec9c28b2f09269dd9934d70b9820f79cf4",
+  "start_utc": "2026-12-04T15:15:48Z",
+  "end_utc": "2026-12-04T15:21:00Z",
+  "target": "http://127.0.0.1:18083",
+  "isolated_database": "rehab_perf",
+  "postgresql": "16.2",
+  "alembic_head": "0002_team_foundation",
+  "python": "3.12.16",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "uvicorn_workers": 1,
+  "locust": "2.47.0",
+  "synthetic_accounts": 100,
+  "calendar_entries_per_account": 1,
+  "users": 100,
+  "spawn_rate_per_second": 100,
+  "configured_runtime_seconds": 305,
+  "seconds_from_all_users_spawned_to_time_limit": 304.793,
+  "reset_stats_after_spawn": true,
+  "endpoint_metrics": {
+    "PATCH": {
+      "requests": 1363,
+      "failures": 1363,
+      "p95_ms": 10000
+    },
+    "GET": {
+      "requests": 1345,
+      "failures": 1337,
+      "p95_ms": 10000
+    }
+  },
+  "failure_snapshot": [
+    {
+      "Method": "PATCH",
+      "Name": "PATCH /api/v1/calendar/entries/:id",
+      "Error": "CatchResponseError('Календар: очікуваний статус не збережено (HTTP 0)')",
+      "Occurrences": "1359"
+    },
+    {
+      "Method": "GET",
+      "Name": "GET /api/v1/statistics",
+      "Error": "CatchResponseError('Статистика: HTTP 0')",
+      "Occurrences": "1333"
+    }
+  ],
+  "database_pool_timeout_messages_observed": 386,
+  "locust_exit_code": 1
+}
