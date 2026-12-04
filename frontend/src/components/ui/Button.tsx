@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { Pressable, Text, StyleSheet } from 'react-native';
+import { ActivityIndicator, Pressable, Text, StyleSheet, View } from 'react-native';
 import { theme } from '../../constants/theme';
 
 export function Button({
@@ -17,11 +17,20 @@ export function Button({
       accessibilityState={{ disabled: disabled || loading, busy: loading }}
       disabled={disabled || loading}
       onPress={onPress}
-      style={[styles.button, variant === 'outline' && styles.outline, (disabled || loading) && styles.disabled]}
+      style={({ pressed }) => [
+        styles.button,
+        variant === 'outline' && styles.outline,
+        disabled && !loading && styles.disabled,
+        loading && styles.loading,
+        pressed && !disabled && !loading && styles.pressed,
+      ]}
     >
       <LinearGradient pointerEvents="none" colors={variant === 'outline' ? theme.gradients.outline : theme.gradients.button}
         start={{x:0,y:0}} end={{x:1,y:1}} style={styles.gradient} />
-      <Text style={[styles.text, variant === 'outline' && styles.outlineText]}>{loading ? 'Зачекайте…' : title}</Text>
+      <View style={styles.content}>
+        {loading && <ActivityIndicator color={variant === 'outline' ? theme.colors.danger : theme.colors.text} />}
+        <Text style={[styles.text, variant === 'outline' && styles.outlineText]}>{loading ? 'Зачекайте…' : title}</Text>
+      </View>
     </Pressable>
   );
 }
@@ -40,6 +49,9 @@ const styles = StyleSheet.create({
   },
   outline: { backgroundColor: theme.colors.surface, borderColor: theme.colors.danger },
   outlineText: { color: theme.colors.danger },
-  disabled: { opacity: 0.55 },
+  disabled: { opacity: 0.45 },
+  loading: { opacity: 0.85 },
+  pressed: { opacity: 0.72, transform: [{ scale: 0.97 }] },
+  content: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   text: { color: theme.colors.text, fontWeight: '500', fontSize: 16 },
 });
