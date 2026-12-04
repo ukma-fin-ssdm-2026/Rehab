@@ -169,3 +169,5 @@ jobs:
           EXPO_PUBLIC_API_URL: http://localhost:8000
         run: npm run export:web
   # AI-GENERATED END
+
+# Використання ШІ: Codex допоміг з поділом CI на fast/slow і збором артефактів за критеріями Марії Колесник.

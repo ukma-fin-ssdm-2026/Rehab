@@ -138,3 +138,6 @@ class FlakyReportTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# Використання ШІ: Перевірки повторів і збоїв підготовлено з Codex за критеріями Марії.

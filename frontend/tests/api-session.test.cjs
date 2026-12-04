@@ -82,3 +82,5 @@ test('a role restriction does not clear an otherwise valid session', async () =>
   await assert.rejects(client.apiRequest('/admin/users'), error => error.status === 403);
   assert.equal(invalidated, 0);
 });
+
+// Використання ШІ: Codex допоміг адаптувати стенд перевірки сесії до дедлайну за завданням Марії.

@@ -82,3 +82,6 @@ def test_insufficient_role():
     with pytest.raises(HTTPException) as error:
         checker(user)
     assert error.value.status_code == 403
+
+
+# Використання ШІ: ШІ підготував початкові перевірки відхилення токенів, відсутніх даних і прав ролей за сценаріями Марії.

@@ -169,3 +169,5 @@ const styles = StyleSheet.create({
   menuLabel: { flexDirection: 'row', alignItems: 'center', gap: 12, flexShrink: 1 },
   menuItem: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, borderBottomWidth: 1, borderBottomColor: theme.colors.border, padding: 8 },
 });
+
+// Використання ШІ: Заголовки першого макета профілю запропонував ШІ за напрямом Марії.

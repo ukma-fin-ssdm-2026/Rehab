@@ -105,3 +105,5 @@ export default function AddEntryScreen() {
     <Pressable disabled={saving} onPress={back}><Text style={styles.cancelText}>Скасувати</Text></Pressable>
   </ScrollView>;
 }
+
+// Використання ШІ: ШІ підготував початкові поля стану нотатки й помилки за сценарієм Марії.

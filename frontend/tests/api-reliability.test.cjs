@@ -131,3 +131,5 @@ test('successful JSON and empty 204 clear deadlines and caller listeners', async
     assert.equal(removed, attached);
   }
 });
+
+// Використання ШІ: Codex допоміг підготувати тести надійності за сценаріями R1/R2 Марії Колесник.

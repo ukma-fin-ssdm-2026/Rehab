@@ -89,3 +89,5 @@ jobs:
           path: ${{ runner.temp }}/lab10-flaky-${{ github.run_id }}-${{ github.run_attempt }}/
           if-no-files-found: warn
           retention-days: 14
+
+# Використання ШІ: Початковий workflow повторних прогонів підготовлено з Codex за вимогами Марії до бонусу №4.

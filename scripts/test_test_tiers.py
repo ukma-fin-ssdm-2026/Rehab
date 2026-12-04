@@ -131,3 +131,6 @@ class TestTierSelection(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# Використання ШІ: Codex допоміг підготувати тести повноти й відсутності перетину між наборами за вимогами Марії.

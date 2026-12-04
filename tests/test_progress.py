@@ -61,3 +61,6 @@ def test_format_progress_days_rejects_boolean():
 def test_format_progress_days_rejects_non_integer_values(days):
     with pytest.raises(TypeError, match="days must be an integer"):
         format_progress_days(days)
+
+
+# Використання ШІ: ШІ згенерував початкові RED-тести й перевірки рядка та bool за вимогами Марії до TDD.

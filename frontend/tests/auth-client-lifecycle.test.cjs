@@ -118,3 +118,5 @@ test('invalid public login does not invalidate a concurrently restored session',
   await assert.rejects(pending, error => error.status === 401);
   assert.equal(invalidations, 0);
 });
+
+// Використання ШІ: Стенд тестів клієнта адаптовано до дедлайну з Codex за завданням Марії.

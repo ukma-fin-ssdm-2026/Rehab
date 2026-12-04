@@ -119,3 +119,6 @@ def main():
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+# Використання ШІ: Селектор fast/slow підготовлено з Codex за правилами поділу, які визначила Марія.
