@@ -1,0 +1,6 @@
+[2026-12-04 17:15:48,617] INFO/locust.runners: All users spawned: {"RehabUser": 100} (100 total users)
+[2026-12-04 17:15:48,617] INFO/locust.runners: Resetting stats
+[2026-12-04 17:20:53,410] INFO/locust.main: --run-time limit reached, shutting down
+[2026-12-04 17:21:00,775] INFO/root: PERF-001 PATCH /api/v1/calendar/entries/:id: p95=10000 мс, поріг=500 мс, запитів=1363, помилок=1363
+[2026-12-04 17:21:00,775] INFO/root: PERF-001 GET /api/v1/statistics: p95=10000 мс, поріг=500 мс, запитів=1345, помилок=1337
+[2026-12-04 17:21:00,775] INFO/locust.main: Shutting down (exit code 1)
