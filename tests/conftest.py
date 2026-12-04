@@ -1,5 +1,7 @@
 """Opt-in PostgreSQL fixtures. Existing pure/prototype tests remain independent."""
 
+# AI-GENERATED START: PostgreSQL integration fixtures prepared with ChatGPT.
+
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -248,3 +250,5 @@ def prototype_api(authenticated_calendar, registered_users):
             )
     finally:
         stubs.reset()
+
+# AI-GENERATED END

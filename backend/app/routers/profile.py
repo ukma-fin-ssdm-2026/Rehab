@@ -98,6 +98,7 @@ async def put_avatar(
             raise api_error(413, "AVATAR_TOO_LARGE", "Фото перевищує 5 MiB")
         raw.extend(chunk)
 
+    # AI-GENERATED START: avatar processing and transactional write moved off the event loop.
     processed = await run_in_threadpool(normalize_avatar, bytes(raw))
     result = await run_in_threadpool(_save_avatar, db, user.user_id, processed)
     response.headers["Cache-Control"] = "no-store"
@@ -125,6 +126,8 @@ def _save_avatar(db, user_id: int, processed: bytes) -> AvatarUploadOut:
         avatar.updated_at = datetime.now(timezone.utc)
     db.commit()
     return AvatarUploadOut(has_avatar=True, avatar_version=avatar.version)
+
+# AI-GENERATED END
 
 
 @router.get("/avatar", response_model=AvatarDataOut)

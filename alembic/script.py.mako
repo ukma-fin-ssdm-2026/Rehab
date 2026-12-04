@@ -1,5 +1,7 @@
 """${message}"""
 
+# AI-GENERATED START: migration template prepared with ChatGPT for the PostgreSQL foundation.
+
 from alembic import op
 import sqlalchemy as sa
 ${imports if imports else ""}
@@ -16,3 +18,5 @@ def upgrade():
 
 def downgrade():
     ${downgrades if downgrades else "pass"}
+
+# AI-GENERATED END

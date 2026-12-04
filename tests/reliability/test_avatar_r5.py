@@ -1,5 +1,7 @@
 """Fault injection for avatar storage without blocking the request event loop."""
 
+# AI-GENERATED START: reliability tests prepared with Codex for the R5 fix.
+
 import asyncio
 from contextlib import contextmanager
 from threading import Event
@@ -101,3 +103,5 @@ def test_avatar_transaction_preserves_version_or_rolls_back(monkeypatch, fail_co
             assert saved.image_data == (b"original" if fail_commit else b"replacement")
     finally:
         engine.dispose()
+
+# AI-GENERATED END

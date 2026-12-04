@@ -1,5 +1,7 @@
 """R4: exercise application connection limits against guarded test PostgreSQL."""
 
+# AI-GENERATED START: reliability tests prepared with Codex for the R4 fix.
+
 from contextlib import contextmanager
 
 import pytest
@@ -114,3 +116,5 @@ def test_avatar_lock_timeout_returns_safe_http_error_and_preserves_avatar(
     with Session(application_engine) as check:
         avatar = check.get(UserAvatar, user_id)
         assert (avatar.version, avatar.image_data) == (3, b"original")
+
+# AI-GENERATED END

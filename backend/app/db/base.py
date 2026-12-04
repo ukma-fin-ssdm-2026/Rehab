@@ -1,5 +1,7 @@
 """Common SQLAlchemy Base consumed by each participant's ORM models."""
 
+# AI-GENERATED START: prepared with ChatGPT for the shared PostgreSQL foundation.
+
 from sqlalchemy import MetaData
 from sqlalchemy.orm import DeclarativeBase
 
@@ -14,3 +16,5 @@ class Base(DeclarativeBase):
             "pk": "pk_%(table_name)s",
         }
     )
+
+# AI-GENERATED END

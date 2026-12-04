@@ -1,5 +1,7 @@
 """Reliability checks for the Lab 09 database and avatar fixes (R4/R5)."""
 
+# AI-GENERATED START: reliability tests prepared with Codex for the R4/R5 fixes.
+
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pytest
@@ -100,3 +102,5 @@ def test_avatar_upload_rejects_first_byte_over_size_limit_before_processing(
     assert response.status_code == 413
     assert response.json()["detail"]["code"] == "AVATAR_TOO_LARGE"
     assert normalize_called is False
+
+# AI-GENERATED END
