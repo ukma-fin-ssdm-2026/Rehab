@@ -115,7 +115,8 @@ def test_opt_in_reminder_is_sent_once(calendar_db, factory):
     assert (row.status, row.provider_message_id, row.attempts) == ("sent", "gmail-1", 1)
 
 
-def test_opt_out_and_existing_entry_are_skipped_before_sending(calendar_db, factory):
+# AI-GENERATED START
+def test_opt_out_is_skipped_and_existing_entry_still_gets_email(calendar_db, factory):
     off = queue(calendar_db, make_user(calendar_db, "off", opt_in=False))
     writer = make_user(calendar_db, "writer")
     calendar_db.add(DayRecord(user_id=writer.user_id, date=TODAY, status="sober"))
@@ -124,10 +125,13 @@ def test_opt_out_and_existing_entry_are_skipped_before_sending(calendar_db, fact
 
     counts = deliver_pending_reminders(factory, EVENING, sender)
 
-    assert counts["skipped"] == 2 and sender.sent == []
-    assert (
-        status(factory, off).status == status(factory, with_entry).status == "skipped"
-    )
+    assert counts["skipped"] == counts["sent"] == 1
+    assert [item[0] for item in sender.sent] == ["writer@example.test"]
+    assert status(factory, off).status == "skipped"
+    assert status(factory, with_entry).status == "sent"
+
+
+# AI-GENERATED END
 
 
 def test_rejection_is_retried_in_later_runs_at_most_three_times(calendar_db, factory):

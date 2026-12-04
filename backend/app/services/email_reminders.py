@@ -21,7 +21,6 @@ from sqlalchemy.orm import Session
 
 from backend.app.core.clock import BUSINESS_TIMEZONE
 from backend.app.db.models.email_delivery import EmailReminderDelivery
-from backend.app.db.models.entry import DayRecord
 from backend.app.db.models.user import User
 
 log = logging.getLogger(__name__)
@@ -189,13 +188,7 @@ def _still_wanted(db: Session, delivery: EmailReminderDelivery) -> User | None:
     user = db.get(User, delivery.recipient_id)
     if user is None or not user.email_reminders_enabled:
         return None
-    has_entry = db.scalar(
-        select(DayRecord.record_id).where(
-            DayRecord.user_id == user.user_id,
-            DayRecord.date == delivery.business_date,
-        )
-    )
-    return None if has_entry is not None else user
+    return user
 
 
 def _finish(db_factory, delivery_id: int, **values) -> None:

@@ -11,6 +11,7 @@ from sqlalchemy import (
     Index,
     Integer,
     String,
+    UniqueConstraint,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -25,12 +26,19 @@ class EmailReminderDelivery(Base):
             name="status",
         ),
         CheckConstraint("attempts >= 0", name="attempts"),
+        # AI-GENERATED START
+        UniqueConstraint(
+            "recipient_id", "business_date", name="uq_email_reminders_recipient_date"
+        ),
+        # AI-GENERATED END
         Index("ix_email_reminder_deliveries_status_date", "status", "business_date"),
     )
     delivery_id: Mapped[int] = mapped_column(Integer, Identity(), primary_key=True)
-    notification_id: Mapped[int] = mapped_column(
-        ForeignKey("notifications.notification_id"), nullable=False, unique=True
+    # AI-GENERATED START
+    notification_id: Mapped[int | None] = mapped_column(
+        ForeignKey("notifications.notification_id"), nullable=True, unique=True
     )
+    # AI-GENERATED END
     recipient_id: Mapped[int] = mapped_column(
         ForeignKey("users.user_id"), nullable=False
     )
