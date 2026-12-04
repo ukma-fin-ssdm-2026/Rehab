@@ -171,6 +171,34 @@ def test_sober_day_cannot_contain_alcohol(calendar_regression_data):
     assert response.status_code == 422
 
 
+# AI-GENERATED START: негативний сценарій №21 за вимогою Марії Колесник.
+def test_sober_day_cannot_contain_trigger(calendar_regression_data):
+    data = calendar_regression_data
+    response = data.client.post(
+        URL,
+        headers=data.headers,
+        json={
+            "date": str(today_local() - dt.timedelta(days=2)),
+            "status": "sober",
+            "trigger_category": "stress",
+        },
+    )
+
+    assert response.status_code == 422
+    body = response.json()
+    assert body["code"] == "VALIDATION_ERROR"
+    assert any(
+        detail["field"] == "body"
+        and detail["type"] == "value_error"
+        and "trigger_category можна вказувати лише для status=relapse"
+        in detail["message"]
+        for detail in body["details"]
+    )
+
+
+# AI-GENERATED END
+
+
 def test_duplicate_date_returns_conflict(calendar_regression_data):
     data = calendar_regression_data
     """Другий запис на ту саму дату повертає 409."""
