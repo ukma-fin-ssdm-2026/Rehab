@@ -17,4 +17,5 @@ class Base(DeclarativeBase):
         }
     )
 
+
 # AI-GENERATED END
