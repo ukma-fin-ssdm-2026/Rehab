@@ -84,3 +84,5 @@ const styles = StyleSheet.create({
   success: { color: theme.colors.text },
   link: { color: theme.colors.text, textAlign: 'center', padding: 12, fontWeight: '500' },
 });
+
+// Використання ШІ: ChatGPT підготував стан полів початкової форми входу за сценарієм Марії.

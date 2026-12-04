@@ -79,3 +79,6 @@ def test_trigger_distribution_uses_supplied_business_day_not_host_clock(monkeypa
     assert result["period_end"] == business_day
     assert result["period_start"] == HostDate(2029, 12, 3)
     assert result["total"] == 1
+
+
+# Використання ШІ: ШІ згенерував початкові тести анонімності та 30-денної межі за критеріями Марії для Lab07.

@@ -32,3 +32,5 @@ export function getStatisticsUrl(
 ): string {
   return getApiUrl(`/api/v1/statistics?period=${period}`);
 }
+
+// Використання ШІ: ШІ згенерував функції побудови URL календаря й статистики за вимогою Марії.

@@ -72,3 +72,5 @@ const styles = StyleSheet.create({
   form: { marginTop: 16, gap: 13 },
   error: { color: theme.colors.danger },
 });
+
+// Використання ШІ: ШІ згенерував початковий стан полів форми реєстрації за вимогами Марії.

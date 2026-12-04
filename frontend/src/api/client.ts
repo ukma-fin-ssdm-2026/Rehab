@@ -118,3 +118,5 @@ async function performRequest<T>(path: string, options: RequestInit): Promise<T>
   }
   return payload as T;
 }
+
+// Використання ШІ: Codex допоміг реалізувати дедлайн, скасування й обробку некоректного JSON за сценаріями R1/R2 Марії.

@@ -114,3 +114,5 @@ test('direct mentee route waits for restore and rejects guest/admin/onboarding',
   auth={...auth,user:null,restoreError:true};
   assert.equal(render().props.state,'error');
 });
+
+// Використання ШІ: Codex допоміг оновити тестовий стенд і додати сценарій завчасного скасування за критеріями Марії.

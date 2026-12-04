@@ -228,3 +228,6 @@ def calculate_trigger_distribution(
         "total": total,
         "categories": categories,
     }
+
+
+# Використання ШІ: ШІ згенерував початковий розрахунок анонімного розподілу тригерів за вимогою Марії Колесник.

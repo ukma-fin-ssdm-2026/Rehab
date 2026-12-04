@@ -313,3 +313,6 @@ def test_statistics_without_tracking_start(calendar_db, db_users):
 
     assert response.status_code == 404
     assert response.json()["code"] == "TRACKING_NOT_STARTED"
+
+
+# Використання ШІ: ШІ згенерував тести невідомого періоду, зриву в останній день і зворотного діапазону за сценаріями Марії.
