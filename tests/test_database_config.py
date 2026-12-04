@@ -1,5 +1,7 @@
 """Configuration safety and lazy initialization for the shared database layer."""
 
+# AI-GENERATED START: database configuration tests prepared with ChatGPT.
+
 import datetime as dt
 import importlib
 import os
@@ -127,3 +129,5 @@ def test_importing_database_layer_and_openapi_requires_no_database():
     )
     assert result.returncode == 0, result.stderr
     assert result.stdout.strip() == "OK"
+
+# AI-GENERATED END

@@ -1,5 +1,7 @@
 """Calendar persistence and ownership against actual PostgreSQL, not stubs."""
 
+# AI-GENERATED START: PostgreSQL persistence tests prepared with ChatGPT.
+
 from concurrent.futures import ThreadPoolExecutor
 import datetime as dt
 import importlib
@@ -187,3 +189,5 @@ def test_get_db_rolls_back_failed_request(
     with pytest.raises(RuntimeError, match="request failed"):
         request.throw(RuntimeError("request failed"))
     assert calendar_db.scalar(text("SELECT count(*) FROM goals")) == 0
+
+# AI-GENERATED END
