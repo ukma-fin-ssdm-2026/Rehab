@@ -51,6 +51,15 @@
 
 ### Інтегровані модулі
 
+Розгортання PR №289 на Render 04.12.2026
+
+| Сервіс | Коміт | Час у полі Deploys (Europe/Kyiv) |
+|---|---|---|
+| [Frontend](https://rehab-web-b9d5.onrender.com) | [f52934b](https://github.com/ukma-fin-ssdm-2026/Rehab/commit/f52934b27f785d9103df5280d7e087696926f63b) | 04.12.2026 19:06:24 |
+| [API](https://rehab-api-0na0.onrender.com) | [f52934b](https://github.com/ukma-fin-ssdm-2026/Rehab/commit/f52934b27f785d9103df5280d7e087696926f63b) | 04.12.2026 19:06:23 |
+
+Neon оновлено до `0003_independent_email_reminders (head)`. Результати перевірок наведено в [документації розгортання](docs/deployment/render-neon.md#6-перевірка-розгортання).
+
 Історичні дані розгортання за звітом Софії від 01.11.2026:
 
 | Сервіс | Коміт | Час Europe/Kyiv |
@@ -72,7 +81,7 @@ Europe/Kyiv; email-копія лише за opt-in. За звітом Софії
 Розклад нагадувань у GitHub Actions активний. [Запуск 03.12.2026 о 20:06 за Києвом](https://github.com/ukma-fin-ssdm-2026/Rehab/actions/runs/47169889023) створив 23 внутрішні сповіщення й зафіксував одну відправку листа. [Пізніший запуск](https://github.com/ukma-fin-ssdm-2026/Rehab/actions/runs/47210385521) пропустив 23 нагадування й не надіслав листів. Отримання листа в контрольній скриньці очікує підтвердження. [Деталі розгортання](docs/deployment/render-neon.md).
 
 Сценарії приймання — [тест-план](docs/validation/test-plan.md).
-Онлайн-приймання та iPhone перевіряються після узгодженого розгортання.
+Основні сценарії в Safari на iPhone пройдено 04.12.2026 за підтвердженням Софії.
 Інструкція запуску — [setup_and_run.md](setup_and_run.md).
 
 ## 3. Технологічний стек та архітектура
