@@ -32,17 +32,28 @@ def test_due_reminders_are_current_day_opt_in_and_idempotent(calendar_db, db_use
     }
 
 
-def test_explicit_sober_and_admin_are_excluded(calendar_db, db_users):
+# AI-GENERATED START
+def test_explicit_sober_gets_email_only_and_admin_is_excluded(calendar_db, db_users):
     db = calendar_db
     now = dt.datetime(2026, 10, 31, 18, tzinfo=dt.timezone.utc)
     for user_id in db_users:
         db.get(User, user_id).tracking_start_date = dt.date(2026, 10, 1)
     db.add(DayRecord(user_id=db_users[0], date=now.date(), status="sober", drinks=[]))
-    db.get(User, db_users[1]).role = "admin"
+    db.get(User, db_users[0]).email_reminders_enabled = True
+    admin = db.get(User, db_users[1])
+    admin.role = "admin"
+    admin.email_reminders_enabled = True
     db.commit()
     result = create_due_reminders(db, now)
     db.commit()
-    assert result["created_in_app"] == result["queued_email"] == 0
+    assert result == {"created_in_app": 0, "queued_email": 1, "skipped": 0}
+    assert create_due_reminders(db, now)["queued_email"] == 0
+    delivery = db.scalars(select(EmailReminderDelivery)).one()
+    assert delivery.recipient_id == db_users[0]
+    assert delivery.notification_id is None
+
+
+# AI-GENERATED END
 
 
 def test_reminder_and_email_task_roll_back_together(calendar_db, db_users):
