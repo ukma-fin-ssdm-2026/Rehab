@@ -4,6 +4,8 @@ Only the authentication and progress boundaries use explicit test doubles.
 Requests, schema, SQL, constraints and transactions are real.
 """
 
+# AI-GENERATED START: PostgreSQL API tests prepared with ChatGPT.
+
 import datetime as dt
 import importlib
 
@@ -191,3 +193,5 @@ def test_recent_patch_updates_details_and_progress(calendar_api):
     assert response.json()["drinks"] == []
     assert response.json()["trigger_category"] is None
     assert len(calls) == 2
+
+# AI-GENERATED END

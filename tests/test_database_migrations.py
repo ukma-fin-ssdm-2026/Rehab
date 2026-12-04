@@ -1,5 +1,7 @@
 """Run the real migration against the isolated PostgreSQL test container."""
 
+# AI-GENERATED START: PostgreSQL migration tests prepared with ChatGPT.
+
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -99,3 +101,5 @@ def test_database_enforces_calendar_uniqueness_and_goal_range(postgres_engine):
             connection.execute(
                 text("DELETE FROM users WHERE user_id=:id"), {"id": user_id}
             )
+
+# AI-GENERATED END

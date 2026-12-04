@@ -1,4 +1,6 @@
 const assert = require('node:assert/strict');
+// AI-GENERATED START: characterization tests prepared with Codex for S8786.
+
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
@@ -64,3 +66,5 @@ for (const period of ['all', 'week', 'month', 'year']) {
     assert.equal(api.getStatisticsUrl(period), `https://api.example.test/api/v1/statistics?period=${period}`);
   });
 }
+
+// AI-GENERATED END

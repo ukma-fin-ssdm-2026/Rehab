@@ -1,5 +1,7 @@
 """Calendar requests use the shared day and reject server-owned fields."""
 
+# AI-GENERATED START: calendar schema contract tests prepared with ChatGPT.
+
 import datetime as dt
 
 from pydantic import ValidationError
@@ -31,3 +33,5 @@ def test_date_validation_uses_service_clock(monkeypatch):
     assert EntryCreate(date=dt.date(2026, 10, 30), status="sober")
     with pytest.raises(ValidationError):
         EntryCreate(date=dt.date(2026, 10, 31), status="sober")
+
+# AI-GENERATED END
