@@ -1,3 +1,4 @@
+// Згенеровано Codex за даними Марії.
 import { ScreenScrollView as ScrollView } from '../../components/visual/ScreenScrollView';
 import { GlassCard } from '../../components/visual/GlassCard';
 import { useEffect, useState } from 'react';
@@ -5,7 +6,7 @@ import { Pressable, Text } from 'react-native';
 import { router } from 'expo-router';
 import { apiRequest } from '../../api/client';
 import { useAuth } from '../../auth/AuthProvider';
-import { profileStyles as styles } from '../../profile/styles';
+import { useProfileStyles } from '../../profile/styles';
 
 type MentorResponse = { item: { mentor: { nickname: string; email: string } } | null };
 
@@ -15,6 +16,7 @@ export default function PrivacyScreen() {
 }
 
 function PrivacyContent() {
+  const styles = useProfileStyles();
   const [mentor, setMentor] = useState<MentorResponse['item']>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);

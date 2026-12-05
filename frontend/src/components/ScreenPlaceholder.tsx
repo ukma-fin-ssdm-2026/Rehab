@@ -1,8 +1,9 @@
+// Згенеровано Codex за даними Марії.
 import { GlassCard } from './visual/GlassCard';
 
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { theme } from '../constants/theme';
+import { createThemedStyles } from '../constants/visualTheme';
 
 type Props = {
   title: string;
@@ -13,6 +14,7 @@ export default function ScreenPlaceholder({
   title,
   subtitle = 'Функція буде доступна пізніше.',
 }: Props) {
+  const styles = useStyles();
   return (
     <View style={styles.container}>
       <Pressable style={styles.back} onPress={() => router.replace('/(tabs)/profile')}>
@@ -33,7 +35,7 @@ export default function ScreenPlaceholder({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(theme => StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'center',
@@ -98,6 +100,6 @@ const styles = StyleSheet.create({
     fontWeight: '400',
     color: theme.colors.text,
   },
-});
+}));
 
 // Використання ШІ: ChatGPT допоміг підготувати інтерфейс і вміст спільної заглушки за вимогою Марії не дублювати екрани.

@@ -1,3 +1,4 @@
+// Згенеровано Codex за даними Марії.
 import { ScreenScrollView as ScrollView } from '../../components/visual/ScreenScrollView';
 import { GlassCard } from '../../components/visual/GlassCard';
 import { useProfile } from '../../profile/ProfileProvider';
@@ -9,7 +10,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import { getMyAccount } from '../../api/auth';
 import { listEntries, type CalendarEntry } from '../../api/calendar';
 import { dayStatus, kyivDate, shiftedMonth, triggers } from '../../calendar/rules';
-import { theme } from '../../constants/theme';
+import { createThemedStyles, useVisualTheme } from '../../constants/visualTheme';
 
 const weekdays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
 
@@ -38,6 +39,8 @@ function getMonthDays(year: number, month: number): (string | null)[] {
 }
 
 export default function CalendarScreen() {
+  const theme = useVisualTheme();
+  const styles = useStyles();
   const {profile}=useProfile();
   const relapseName=relapseLabel(profile?.message_style ?? 'formal');
   const [today, setToday] = useState(kyivDate());
@@ -156,6 +159,7 @@ export default function CalendarScreen() {
                     status === 'relapse' && styles.relapseDay,
                     isToday && styles.today,
                     isSelected && styles.selectedDay,
+                    isSelected && status === 'sober' && styles.selectedSoberDay,
                   ]}
                 >
                   <Text
@@ -262,7 +266,7 @@ export default function CalendarScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(theme => StyleSheet.create({
   container: {
     flexGrow: 1,
     backgroundColor: theme.colors.background,
@@ -350,10 +354,10 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   soberDay: {
-    backgroundColor: '#A8E2CB',
+    backgroundColor: theme.colors.soberSurface,
   },
   soberDayText: {
-    color: '#163A2E',
+    color: theme.colors.soberText,
   },
   relapseDay: {
     backgroundColor: theme.colors.dangerSurface,
@@ -368,6 +372,9 @@ const styles = StyleSheet.create({
   selectedDay: {
     borderColor: theme.colors.primaryDark,
     borderWidth: 2,
+  },
+  selectedSoberDay: {
+    borderColor: theme.id === 'formal' ? theme.colors.primaryDark : theme.colors.soberText,
   },
   selectedDayText: {
     color: theme.colors.text,
@@ -484,6 +491,6 @@ const styles = StyleSheet.create({
     color: theme.colors.text,
     fontWeight: '500',
   },
-});
+}));
 
 // Використання ШІ: ШІ згенерував допоміжні функції місячної сітки за правилами календаря, які задала Марія.

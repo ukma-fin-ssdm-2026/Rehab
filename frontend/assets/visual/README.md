@@ -14,3 +14,11 @@ Create a production illustration asset for a calm sobriety tracking app, NOT a U
 ### olive-branch.png
 
 Generate one standalone decorative botanical illustration asset with genuinely transparent background, not a mockup. A graceful branch of 7 to 9 realistic matte olive-green leaves, thin woody stems, finely rendered leaf veins, gently curved diagonal composition from upper left to lower right. Leaves have subdued olive faces with subtle pale yellow-green rim light and plum shadows, sophisticated nocturnal botanical mood matching a dark violet/black wellness app. Natural silky leaf surface, painterly realistic high-quality 3D editorial illustration, not cartoon and not flat vector. Occupy about 75 percent of a square 1024x1024 canvas with generous transparent space around silhouette. No vase, no ground, no rectangle background, no gradient backdrop, no text, no symbols, no logos, no border, no device. Preserve real alpha transparency around each leaf and stem. Must stay restrained, elegant and quiet so it can decorate corners of dark interface cards.
+
+## Ілюстрації для додаткових тем
+
+Кожне зображення створено за відповідним референсом Марії та оптимізовано для застосунку.
+
+- `zen-garden.jpg` — сакура, сад із ліхтарем і кіт для стилю дзен.
+- `humorous-cat.jpg` — кіт у сонцезахисних окулярах на тлі тропічного узбережжя.
+- `strict-ruins.jpg` — готичні руїни й червоний місяць для суворого стилю.

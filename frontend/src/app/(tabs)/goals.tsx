@@ -1,13 +1,16 @@
+// Згенеровано Codex за даними Марії.
 import { ScreenScrollView as ScrollView } from '../../components/visual/ScreenScrollView';
 import { GlassCard } from '../../components/visual/GlassCard';
 import { useProfile } from '../../profile/ProfileProvider';
 import { useMessageText } from '../../messages/useMessageText';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useProgressStatistics } from '../../progress/useProgressStatistics';
-import { theme } from '../../constants/theme';
+import { createThemedStyles, useVisualTheme } from '../../constants/visualTheme';
 import { FIXED_GOAL_DAYS, GOAL_LABELS, GOAL_DESCRIPTIONS } from '../../constants/goals';
 
 export default function GoalsScreen() {
+  const theme = useVisualTheme();
+  const styles = useStyles();
   const messageText=useMessageText();
   const { profile } = useProfile();
   const motivation = profile ? messageText('goals.motivation', profile.message_style).body : '';
@@ -143,7 +146,7 @@ export default function GoalsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(theme => StyleSheet.create({
   container: {
     flexGrow: 1,
     backgroundColor: theme.colors.background,
@@ -249,7 +252,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   goalCardCompleted: {
-    opacity: 0.65,
+    opacity: theme.id === 'formal' ? 0.65 : 1,
   },
   goalIcon: {
     width: 44,
@@ -334,6 +337,6 @@ const styles = StyleSheet.create({
     color: theme.colors.text,
     fontWeight: '500',
   },
-});
+}));
 
 // Використання ШІ: ChatGPT підготував початкові стани завантаження й помилки за сценарієм екрана цілей Марії.

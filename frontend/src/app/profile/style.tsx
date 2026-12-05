@@ -1,3 +1,4 @@
+// Згенеровано Codex за даними Марії.
 import { ScreenScrollView as ScrollView } from '../../components/visual/ScreenScrollView';
 import { GlassCard } from '../../components/visual/GlassCard';
 import { useState } from 'react';
@@ -5,9 +6,9 @@ import { Modal, Pressable, Text, View } from 'react-native';
 import { updateProfilePreferences } from '../../api/profile';
 import { Button } from '../../components/ui/Button';
 import { ScreenState } from '../../components/ui/ScreenState';
-import { theme } from '../../constants/theme';
+import { useVisualTheme } from '../../constants/visualTheme';
 import { useProfile } from '../../profile/ProfileProvider';
-import { profileStyles as styles } from '../../profile/styles';
+import { useProfileStyles } from '../../profile/styles';
 import type { MessageStyle } from '../../profile/types';
 
 const choices: { key: MessageStyle; title: string; detail: string }[] = [
@@ -18,6 +19,8 @@ const choices: { key: MessageStyle; title: string; detail: string }[] = [
 ];
 
 export default function MessageStyleScreen() {
+  const styles = useProfileStyles();
+  const theme = useVisualTheme();
   const { profile, loading, error: loadError, refreshProfile } = useProfile();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');

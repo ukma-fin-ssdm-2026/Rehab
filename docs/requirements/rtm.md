@@ -3,13 +3,17 @@
 | Історія | Тип | Опис | Пов'язані FR | Пов'язані NFR | Тестові випадки |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **US-001** | FR | Відмітка поточного дня в календарі | FR-001, FR-002 | PERF-001, REL-001 | Test-01: Успішна відмітка сьогодні<br>Test-02: Заборона відмітки майбутньої дати<br>Лаб 7: №1, №2, №3, №18, №20, №28 |
-| **US-002** | FR | Сповіщення ментора про зрив підопічного | FR-003 | PERF-001 | Test-03: Зрив генерує сповіщення<br>Test-04: Перехід зі сповіщення<br>Лаб 7: №4, №5 |
+| **US-002** | FR | Сповіщення ментора про зрив підопічного | FR-003, FR-015 | SEC-001 | Test-03: Зрив генерує сповіщення<br>Test-04: Перехід зі сповіщення<br>Лаб 7: №4, №5 |
 | **US-003** | FR | Перегляд фіксованих етапів тверезості | FR-004, FR-005 | USAB-001 | Test-05: Активний етап і прогрес<br>Test-06: Відображення виконаного етапу<br>Лаб 7: №6, №7, №8, №32 |
-| **US-004** | FR | Обробка скарг та модерація користувачів адміном | FR-010, FR-011 | SEC-001 | Test-13: Рішення щодо скарги закриває пару<br>Test-14: Відкликана сесія недійсна<br>Лаб 7: №16, №17, №19, №26 |
+| **US-004** | FR | Обробка скарг та модерація користувачів адміном | FR-010 | SEC-001 | Test-13: Рішення щодо скарги закриває пару<br>Лаб 7: №16, №26 |
 | **US-005** | FR | Порівняння серії з абсолютним рекордом | FR-006 | PERF-001 | Test-07: Перевищення рекорду автоматично оновлює значення<br>Лаб 7: №9, №10 |
-| **US-006** | FR | Аналітика категорій тригерів для адміна | FR-007 | SEC-001, PERF-001 | Test-08: Відображення діаграми з правильними відсотками<br>Лаб 7: №11, №21, №22, №23, №30 |
-| **US-007** | FR | Редагування запису протягом 48 годин | FR-008 | REL-001 | Test-09: Успішна зміна через 47 год<br>Test-10: HTTP 403 при редагуванні після 48 годин<br>Лаб 7: №12, №13, №24, №25 |
+| **US-006** | FR | Аналітика категорій тригерів для адміна | FR-007 | SEC-001 | Test-08: Агреговані кількості й частки<br>Лаб 7: №11, №22, №23 |
+| **US-007** | FR | Редагування запису протягом 48 годин | FR-008 | SEC-001 | Test-09: Успішна зміна через 47 год<br>Test-10: HTTP 403 при редагуванні після 48 годин<br>Лаб 7: №12, №13, №24, №25 |
 | **US-008** | FR | Менторство за постійним кодом | FR-009 | SEC-001 | Test-11: Код створює активний зв’язок<br>Test-12: Завершена пара не приєднується повторно<br>Лаб 7: №14, №15, №31 |
+| **US-009** | FR | Реєстрація та вхід | FR-012 | SEC-002 | №33, №34 |
+| **US-010** | FR | Приватна JWT-сесія | FR-011, FR-013 | SEC-001 | №17, №35 |
+| **US-011** | FR | Профіль, аватар і стиль повідомлень | FR-014, FR-015 | SEC-001, SEC-002 | №36, №37 |
+| **US-012** | FR | Нагадування й підтримка | FR-003, FR-015 | SEC-001 | №38, №39 |
 
 ## Простежуваність тест-кейсів Лаб 7
 
@@ -28,6 +32,10 @@
 | FR-009 | №14, №15 |
 | FR-010 | №16, №26 |
 | FR-011 | №17 |
+| FR-012 | №33, №34 |
+| FR-013 | №35 |
+| FR-014 | №36, №37 |
+| FR-015 | №38, №39 |
 | PERF-001 | №18, №30 |
 | SEC-001 | №19, №31 |
 | SEC-002 | №27 |
@@ -76,6 +84,10 @@
 | FR-009 | Реалізовано; онлайн-приймання окремо | routers/mentorship.py; services/mentorship.py | `tests/test_mentorship_api.py::test_private_code_and_normalized_idempotent_join` |
 | FR-010 | Реалізовано; онлайн-приймання окремо | routers/admin.py; services/complaints.py; services/mentorship.py | `tests/test_system_integration.py::test_full_relapse_support_complaint_flow` |
 | FR-011 | Реалізовано; онлайн-приймання окремо | security.py; routers/auth.py; repositories/users.py | `tests/test_auth_postgres.py::test_logout_revokes_other_tokens_but_not_other_accounts` |
+| FR-012 | Код і автоматичні перевірки | routers/auth.py; services/auth.py; schemas/auth.py; frontend/src/app/register.tsx; frontend/src/app/login.tsx | `tests/test_auth_postgres.py`; `frontend/tests/auth-credential-forms.test.cjs` |
+| FR-013 | Код і автоматичні перевірки | security.py; routers/auth.py; frontend/src/auth/AuthProvider.tsx | `tests/test_auth_revocation.py`; `frontend/tests/auth-client-lifecycle.test.cjs`; `frontend/tests/auth-navigation.test.cjs` |
+| FR-014 | Код і автоматичні перевірки | routers/profile.py; services/profile.py; services/avatar.py; frontend/src/app/profile/ | `tests/test_profile_postgres_integration.py`; `tests/test_avatar_image.py`; `frontend/tests/style-consent.test.cjs` |
+| FR-015 | Код і автоматичні перевірки; фактична доставка job окремо | routers/notifications.py; routers/jobs.py; services/notifications.py; services/reminders.py; services/email_reminders.py; frontend/src/app/messages/; frontend/src/app/profile/notifications.tsx | `tests/test_notifications.py`; `tests/test_support_comments.py`; `tests/test_reminders.py`; `tests/test_email_reminders.py`; `frontend/tests/inbox.test.cjs` |
 | PERF-001 | Ціль не підтверджена на поточній версії | API/PostgreSQL | Історичний tests/performance/locustfile.py використовує demo-токен; потрібен новий JWT-прогін |
 | SEC-001 | Реалізовано; перевіряються роль і активний зв’язок | security.py; services/mentorship.py | `tests/test_admin.py::test_admin_routes_for_user_and_mentor_return_403`; `tests/test_mentorship_foundation.py::test_only_active_mentor_can_read_mentee` |
 | SEC-002 | Реалізовано | services/auth.py; services/profile.py | `tests/test_auth.py::test_argon2_password_hash` |
@@ -84,9 +96,9 @@
 
 | Додаткова історія | Вимоги/правила | Реалізація та перевірки |
 |---|---|---|
-| US-009, US-010 | FR-011, SEC-001, SEC-002 | Auth/JWT/session; test_auth_postgres.py, test_auth_revocation.py та клієнтські lifecycle-тести |
-| US-011 | SEC-001/002 і правила профілю в requirements.md | Profile/avatar/preferences; test_profile_postgres_integration.py, test_message_styles.py |
-| US-012 | FR-003 і правила підтримки/нагадувань у requirements.md | test_support_comments.py, test_reminders.py, test_email_reminders.py; за звітом Софії два технічні Gmail-листи отримано 30.10; Render job/лист від job ще не перевірені |
+| US-009, US-010 | FR-011, FR-012, FR-013, SEC-001, SEC-002 | Auth/JWT/session; test_auth_postgres.py, test_auth_revocation.py та клієнтські lifecycle-тести |
+| US-011 | FR-014, FR-015, SEC-001, SEC-002 | Profile/avatar/preferences; test_profile_postgres_integration.py, test_message_styles.py |
+| US-012 | FR-003, FR-015 | test_support_comments.py, test_reminders.py, test_email_reminders.py; результати онлайн-перевірки доставки зафіксовано у [звіті розгортання](../deployment/render-neon.md) |
 
 ## Використання ШІ — оновлення документації
 

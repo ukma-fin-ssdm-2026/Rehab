@@ -1,8 +1,10 @@
+// Згенеровано Codex за даними Марії.
 import Svg, { G, Path } from 'react-native-svg';
-import { theme } from '../../constants/theme';
+import { useVisualTheme } from '../../constants/visualTheme';
 
 /** Decorative mark; it carries no state or action. */
 export function LotusMark({ size = 44 }: { size?: number }) {
+  const theme = useVisualTheme();
   return (
     <Svg width={size} height={size} viewBox="0 0 80 80" aria-hidden={true}>
       <G fill="none" stroke={theme.colors.highlight} strokeWidth={1.7}

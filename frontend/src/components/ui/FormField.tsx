@@ -1,9 +1,12 @@
+// Згенеровано Codex за даними Марії.
 import { View, Text, TextInput, StyleSheet, type TextInputProps } from 'react-native';
-import { theme } from '../../constants/theme';
+import { createThemedStyles, useVisualTheme } from '../../constants/visualTheme';
 
 export function FormField({
   label, error, ...props
 }: TextInputProps & { label: string; error?: string }) {
+  const theme = useVisualTheme();
+  const styles = useStyles();
   return (
     <View style={styles.wrapper}>
       <Text style={styles.label}>{label}</Text>
@@ -18,7 +21,7 @@ export function FormField({
     </View>
   );
 }
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(theme => StyleSheet.create({
   wrapper: { gap: 6 },
   label: { fontSize: 14, fontWeight: '500', color: theme.colors.text },
   input: { ...theme.effects.input,
@@ -32,4 +35,4 @@ const styles = StyleSheet.create({
   },
   invalid: { borderColor: theme.colors.danger },
   error: { color: theme.colors.danger, fontSize: 12 },
-});
+}));

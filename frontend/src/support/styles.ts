@@ -1,7 +1,8 @@
+// Згенеровано Codex за даними Марії.
 import { StyleSheet } from 'react-native';
-import { theme } from '../constants/theme';
+import { createThemedStyles } from '../constants/visualTheme';
 
-export const styles = StyleSheet.create({
+export const useSupportStyles = createThemedStyles(theme => StyleSheet.create({
   container: { flexGrow: 1, backgroundColor: theme.colors.background, padding: 22, paddingTop: 32, paddingBottom: 40, gap: 18 },
   eyebrow: { color: theme.colors.highlight, fontSize: 12, letterSpacing: 1.5, fontWeight: '500' },
   title: { color: theme.colors.text, fontSize: 29, fontWeight: '400' },
@@ -24,4 +25,4 @@ export const styles = StyleSheet.create({
   selected: { backgroundColor: theme.colors.surface },
   modalBackdrop: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 22, backgroundColor: theme.colors.backdrop },
   modalCard: { width: '100%', maxWidth: 430 },
-});
+}));

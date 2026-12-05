@@ -1,7 +1,8 @@
+// Згенеровано Codex за даними Марії.
 import { StyleSheet } from 'react-native';
-import { theme } from '../constants/theme';
+import { createThemedStyles } from '../constants/visualTheme';
 
-export const profileStyles = StyleSheet.create({
+export const useProfileStyles = createThemedStyles(theme => StyleSheet.create({
   container: {
     flexGrow: 1,
     backgroundColor: theme.colors.background,
@@ -49,4 +50,4 @@ export const profileStyles = StyleSheet.create({
     color: theme.colors.highlight,
     fontWeight: '500',
   },
-});
+}));

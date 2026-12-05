@@ -1,3 +1,4 @@
+// Згенеровано Codex за даними Марії.
 import { ScreenScrollView as ScrollView } from '../../components/visual/ScreenScrollView';
 import { GlassCard } from '../../components/visual/GlassCard';
 import { Ionicons } from '@expo/vector-icons';
@@ -10,9 +11,11 @@ import { useProfile } from '../../profile/ProfileProvider';
 import { AvatarView } from '../../profile/AvatarView';
 import { deleteProfileAvatar, uploadProfileAvatar } from '../../api/profile';
 import { pickProfileAvatar, type PickedAvatar } from '../../profile/avatarPicker';
-import { theme } from '../../constants/theme';
+import { createThemedStyles, useVisualTheme } from '../../constants/visualTheme';
 
 export default function ProfileScreen() {
+  const theme = useVisualTheme();
+  const styles = useStyles();
   const { user, signOut } = useAuth();
   const [saving, setSaving] = useState(false);
   const [deleteRequested, setDeleteRequested] = useState(false);
@@ -146,7 +149,7 @@ export default function ProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(theme => StyleSheet.create({
   container: { flexGrow: 1, backgroundColor: theme.colors.background, padding: 24, gap: 18 },
   eyebrow: { color: theme.colors.highlight, fontSize: 12, fontWeight: '500', letterSpacing: 1.5 },
   title: { fontSize: 30, fontWeight: '400', color: theme.colors.text },
@@ -168,6 +171,6 @@ const styles = StyleSheet.create({
   menu: { ...theme.effects.card, backgroundColor: theme.colors.surface, borderRadius: 16, padding: 16, gap: 12 },
   menuLabel: { flexDirection: 'row', alignItems: 'center', gap: 12, flexShrink: 1 },
   menuItem: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, borderBottomWidth: 1, borderBottomColor: theme.colors.border, padding: 8 },
-});
+}));
 
 // Використання ШІ: Заголовки першого макета профілю запропонував ШІ за напрямом Марії.

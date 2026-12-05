@@ -1,6 +1,7 @@
+// Згенеровано Codex за даними Марії.
 import { LinearGradient } from 'expo-linear-gradient';
-import { Pressable, Text, StyleSheet } from 'react-native';
-import { theme } from '../../constants/theme';
+import { ActivityIndicator, Pressable, Text, StyleSheet, View } from 'react-native';
+import { createThemedStyles, useVisualTheme } from '../../constants/visualTheme';
 
 export function Button({
   title, onPress, disabled = false, loading = false, variant = 'primary',
@@ -11,21 +12,32 @@ export function Button({
   loading?: boolean;
   variant?: 'primary' | 'outline';
 }) {
+  const theme = useVisualTheme();
+  const styles = useStyles();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ disabled: disabled || loading, busy: loading }}
       disabled={disabled || loading}
       onPress={onPress}
-      style={[styles.button, variant === 'outline' && styles.outline, (disabled || loading) && styles.disabled]}
+      style={({ pressed }) => [
+        styles.button,
+        variant === 'outline' && styles.outline,
+        disabled && !loading && styles.disabled,
+        loading && styles.loading,
+        pressed && !disabled && !loading && styles.pressed,
+      ]}
     >
       <LinearGradient pointerEvents="none" colors={variant === 'outline' ? theme.gradients.outline : theme.gradients.button}
         start={{x:0,y:0}} end={{x:1,y:1}} style={styles.gradient} />
-      <Text style={[styles.text, variant === 'outline' && styles.outlineText]}>{loading ? 'Зачекайте…' : title}</Text>
+      <View style={styles.content}>
+        {loading && <ActivityIndicator color={variant === 'outline' ? theme.colors.danger : theme.colors.onPrimary} />}
+        <Text style={[styles.text, variant === 'outline' && styles.outlineText]}>{loading ? 'Зачекайте…' : title}</Text>
+      </View>
     </Pressable>
   );
 }
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(theme => StyleSheet.create({
   gradient: { ...StyleSheet.absoluteFill, borderRadius: 25 },
   button: {
     ...theme.effects.button,
@@ -40,6 +52,9 @@ const styles = StyleSheet.create({
   },
   outline: { backgroundColor: theme.colors.surface, borderColor: theme.colors.danger },
   outlineText: { color: theme.colors.danger },
-  disabled: { opacity: 0.55 },
-  text: { color: theme.colors.text, fontWeight: '500', fontSize: 16 },
-});
+  disabled: { opacity: 0.45 },
+  loading: { opacity: 0.85 },
+  pressed: { opacity: 0.72, transform: [{ scale: 0.97 }] },
+  content: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  text: { color: theme.colors.onPrimary, fontWeight: '500', fontSize: 16 },
+}));

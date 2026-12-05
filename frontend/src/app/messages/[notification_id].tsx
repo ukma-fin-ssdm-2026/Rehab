@@ -1,3 +1,4 @@
+// Згенеровано Codex за даними Марії.
 import { ScreenScrollView as ScrollView } from '../../components/visual/ScreenScrollView';
 import { GlassCard } from '../../components/visual/GlassCard';
 import { useRef, useState } from 'react';
@@ -8,7 +9,7 @@ import { sendSupport } from '../../api/notifications';
 import { useAuth } from '../../auth/AuthProvider';
 import { useMessage } from '../../messages/useMessages';
 import { createSupportSender } from '../../messages/support';
-import { messageStyles as styles } from '../../messages/styles';
+import { useMessageStyles } from '../../messages/styles';
 
 export default function MessageScreen() {
   const {notification_id}=useLocalSearchParams<{notification_id:string}>();
@@ -17,6 +18,7 @@ export default function MessageScreen() {
   return <Message key={`${user?.user_id}:${notification_id}`} id={id} />;
 }
 function Message({id}:{id:number}) {
+  const styles = useMessageStyles();
   const {data,loading,error,reload}=useMessage(id);
   const [text,setText]=useState('');
   const [busy,setBusy]=useState(false);

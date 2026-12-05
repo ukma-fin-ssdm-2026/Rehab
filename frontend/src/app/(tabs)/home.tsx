@@ -1,3 +1,4 @@
+// Згенеровано Codex за даними Марії.
 import { LinearGradient } from 'expo-linear-gradient';
 import { IconBadge } from '../../components/visual/IconBadge';
 import { ScreenScrollView as ScrollView } from '../../components/visual/ScreenScrollView';
@@ -10,13 +11,15 @@ import { useMessageText } from '../../messages/useMessageText';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useProgressStatistics } from '../../progress/useProgressStatistics';
-import { theme } from '../../constants/theme';
+import { createThemedStyles, useVisualTheme } from '../../constants/visualTheme';
 import { FIXED_GOAL_DAYS, GOAL_LABELS } from '../../constants/goals';
 // AI-GENERATED START
 import { Ionicons } from '@expo/vector-icons';
 // AI-GENERATED END
 
 export default function HomeScreen() {
+  const theme = useVisualTheme();
+  const styles = useStyles();
   const messageText=useMessageText();
   const unread = useUnreadMessages();
   const { profile } = useProfile();
@@ -27,7 +30,7 @@ export default function HomeScreen() {
   const goalProgress = activeGoal === null ? 0 : Math.min(data?.current_streak ?? 0, activeGoal);
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView emphasizedBackdrop contentContainerStyle={styles.container}>
       <View style={styles.headerRow}>
         <View style={styles.brandRow}><LotusMark size={26} /><Text style={styles.eyebrow}>ТВІЙ ПРОСТІР</Text></View>
         {/* AI-GENERATED START */}
@@ -122,12 +125,12 @@ export default function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(theme => StyleSheet.create({
   // AI-GENERATED START
   mailButton: { ...theme.effects.card, width:54, height:54, borderRadius:19, justifyContent:'center', alignItems:'center', backgroundColor:theme.colors.surface, borderWidth:1, borderColor:theme.colors.border },
-  unreadBadge: { position:'absolute', top:-5, right:-5, minWidth:22, height:22, paddingHorizontal:5, borderRadius:11, alignItems:'center', justifyContent:'center', backgroundColor:'#D94F64', borderWidth:2, borderColor:theme.colors.background },
-  unreadBadgeText: { color:'#FFFFFF', fontSize:11, fontWeight:'700' },
-  unreadDot: { position:'absolute', top:2, right:2, width:10, height:10, borderRadius:5, backgroundColor:'#D94F64' },
+  unreadBadge: { position:'absolute', top:-5, right:-5, minWidth:22, height:22, paddingHorizontal:5, borderRadius:11, alignItems:'center', justifyContent:'center', backgroundColor:theme.id === 'formal' ? '#D94F64' : theme.colors.primary, borderWidth:2, borderColor:theme.colors.background },
+  unreadBadgeText: { color:theme.id === 'formal' ? '#FFFFFF' : theme.colors.onPrimary, fontSize:11, fontWeight:'700' },
+  unreadDot: { position:'absolute', top:2, right:2, width:10, height:10, borderRadius:5, backgroundColor:theme.id === 'formal' ? '#D94F64' : theme.colors.navTint },
   // AI-GENERATED END
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   headerRow: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap'},
@@ -278,8 +281,8 @@ const styles = StyleSheet.create({
   buttonText: {
     fontSize: 16,
     fontWeight: '500',
-    color: theme.colors.text,
+    color: theme.colors.onPrimary,
   },
-});
+}));
 
 // Використання ШІ: ШІ підготував початкові повідомлення завантаження й повтору за вимогою Марії показувати дані з API.

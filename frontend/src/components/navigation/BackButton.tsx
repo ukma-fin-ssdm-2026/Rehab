@@ -1,11 +1,13 @@
+// Згенеровано Codex за даними Марії.
 import { Pressable, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useAuth } from '../../auth/AuthProvider';
 import { goBack } from '../../navigation/back';
-import { theme } from '../../constants/theme';
+import { useVisualTheme } from '../../constants/visualTheme';
 
 export function BackButton() {
+  const theme = useVisualTheme();
   const {user}=useAuth();
   return <SafeAreaView edges={['top']} style={{backgroundColor:theme.colors.background}}>
     <Pressable accessibilityRole="button" accessibilityLabel="Повернутися на попередню сторінку"

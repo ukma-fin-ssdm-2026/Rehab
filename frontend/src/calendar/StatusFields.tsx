@@ -1,15 +1,17 @@
+// Згенеровано Codex за даними Марії.
 import { GlassCard } from '../components/visual/GlassCard';
 import { useProfile } from '../profile/ProfileProvider';
 import { relapseLabel } from '../messages/catalog';
 import { Pressable, Text, View } from 'react-native';
 import type { DayStatus, TriggerCategory } from '../api/calendar';
 import { triggers } from './rules';
-import { styles } from './styles';
+import { useCalendarStyles } from './styles';
 
 export function StatusFields({ status, trigger, disabled, onStatus, onTrigger }: {
   status: DayStatus; trigger: TriggerCategory | null; disabled: boolean;
   onStatus: (value: DayStatus) => void; onTrigger: (value: TriggerCategory | null) => void;
 }) {
+  const styles = useCalendarStyles();
   const {profile}=useProfile();
   return <GlassCard style={styles.card}>
     <Text style={styles.label}>Статус дня</Text>

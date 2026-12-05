@@ -1,5 +1,6 @@
+// Згенеровано Codex за даними Марії.
 import { LinearGradient } from 'expo-linear-gradient';
-import { theme } from '../constants/theme';
+import { useVisualTheme } from '../constants/visualTheme';
 import { ScreenScrollView as ScrollView } from '../components/visual/ScreenScrollView';
 import { GlassCard } from '../components/visual/GlassCard';
 import { useCallback, useRef, useState } from 'react';
@@ -9,9 +10,11 @@ import { getMyAccount, type UserSession } from '../api/auth';
 import { createEntry, type DayStatus, type TriggerCategory } from '../api/calendar';
 import { drinkTypes, entryPayload, type DraftDrink } from '../calendar/rules';
 import { StatusFields } from '../calendar/StatusFields';
-import { styles } from '../calendar/styles';
+import { useCalendarStyles } from '../calendar/styles';
 
 export default function AddEntryScreen() {
+  const styles = useCalendarStyles();
+  const theme = useVisualTheme();
   const params = useLocalSearchParams<{ date?: string }>();
   const [date, setDate] = useState(typeof params.date === 'string' ? params.date : '');
   const [account, setAccount] = useState<UserSession | null>(null);

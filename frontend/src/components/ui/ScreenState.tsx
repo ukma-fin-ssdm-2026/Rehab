@@ -1,5 +1,6 @@
+// Згенеровано Codex за даними Марії.
 import { ActivityIndicator, Pressable, Text, View, StyleSheet } from 'react-native';
-import { theme } from '../../constants/theme';
+import { createThemedStyles, useVisualTheme } from '../../constants/visualTheme';
 
 type ScreenStateProps = {
   state: 'loading' | 'empty' | 'error';
@@ -8,6 +9,8 @@ type ScreenStateProps = {
 };
 
 export function ScreenState({ state, message, onRetry }: ScreenStateProps) {
+  const theme = useVisualTheme();
+  const styles = useStyles();
   return (
     <View style={styles.container}>
       {state === 'loading' && <ActivityIndicator color={theme.colors.highlight} />}
@@ -23,8 +26,8 @@ export function ScreenState({ state, message, onRetry }: ScreenStateProps) {
     </View>
   );
 }
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(theme => StyleSheet.create({
   container: { backgroundColor: theme.colors.background, alignItems: 'center', padding: 24, gap: 12 },
   text: { color: theme.colors.text, textAlign: 'center' },
   retry: { color: theme.colors.highlight, fontWeight: '500' },
-});
+}));
