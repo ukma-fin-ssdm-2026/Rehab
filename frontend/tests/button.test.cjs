@@ -10,7 +10,7 @@ const compiled = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
 }).outputText;
 const theme = {
-  colors: { primary: 'primary', surface: 'surface', danger: 'danger', text: 'text', buttonBorder: 'border' },
+  colors: { primary: 'primary', surface: 'surface', danger: 'danger', text: 'text', onPrimary: 'onPrimary', buttonBorder: 'border' },
   gradients: { button: ['a', 'b'], outline: ['c', 'd'] },
   effects: { button: {} },
 };
@@ -22,7 +22,7 @@ const mocks = {
     StyleSheet: { create: styles => styles, absoluteFill: {} },
   },
   'expo-linear-gradient': { LinearGradient: 'LinearGradient' },
-  '../../constants/theme': { theme },
+  '../../constants/visualTheme': { useVisualTheme: () => theme, createThemedStyles: build => () => build(theme) },
 };
 const exportsObject = {};
 vm.runInNewContext(compiled, { exports: exportsObject, require: name => {

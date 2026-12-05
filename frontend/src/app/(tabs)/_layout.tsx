@@ -1,18 +1,20 @@
+// Згенеровано Codex за даними Марії.
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { View, StyleSheet } from 'react-native';
 import type { ComponentProps } from 'react';
 
 import { Tabs } from 'expo-router';
-import { theme } from '../../constants/theme';
+import { createThemedStyles, useVisualTheme } from '../../constants/visualTheme';
 import { Ionicons } from '@expo/vector-icons';
 
 export default function TabLayout() {
+  const theme = useVisualTheme();
   const insets = useSafeAreaInsets();
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: '#DFB5FF',
+        tabBarActiveTintColor: theme.colors.navTint,
         tabBarInactiveTintColor: theme.colors.muted,
         tabBarLabelStyle: { fontSize: 10, fontWeight: '400' },
         tabBarIconStyle: { height: 36 },
@@ -84,11 +86,12 @@ export default function TabLayout() {
 }
 
 function NavIcon({name, size, color, focused}: ComponentProps<typeof Ionicons> & {focused:boolean}) {
+  const navStyles = useNavStyles();
   return <View style={[navStyles.icon, focused && navStyles.active]}>
     <Ionicons name={name} size={size} color={color} />
   </View>;
 }
-const navStyles=StyleSheet.create({
+const useNavStyles = createThemedStyles(theme => StyleSheet.create({
   icon:{width:38,height:36,borderRadius:14,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:'transparent'},
-  active:{backgroundColor:'#3B2949',borderColor:'#765389',boxShadow:'inset 0 1px 0 rgba(244,214,255,0.25), 0 0 14px rgba(178,117,223,0.28)'},
-});
+  active:{backgroundColor:theme.colors.navActive,borderColor:theme.colors.navBorder,...theme.effects.nav},
+}));

@@ -1,4 +1,5 @@
-import { theme } from '../constants/theme';
+// Згенеровано Codex за даними Марії.
+import { useVisualTheme } from '../constants/visualTheme';
 import { Stack, usePathname } from 'expo-router';
 import { BackButton } from '../components/navigation/BackButton';
 import { showBack } from '../navigation/back';
@@ -7,6 +8,7 @@ import { ScreenState } from '../components/ui/ScreenState';
 import { ProfileProvider } from '../profile/ProfileProvider';
 
 function ProtectedNavigation() {
+  const theme = useVisualTheme();
   const pathname = usePathname();
   const { user, loading, restoreError, retryRestore, onboardingPending } = useAuth();
   if (loading) return <ScreenState state="loading" />;
