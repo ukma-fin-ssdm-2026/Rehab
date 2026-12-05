@@ -5,7 +5,7 @@ import type { ComponentProps } from 'react';
 
 import { Tabs } from 'expo-router';
 import { PlatformPressable } from 'expo-router/react-navigation';
-import { playTapSound } from '../../audio/tapSound';
+import { getTapPressIn, tapPressOptions } from '../../components/ui/TapPressable';
 import { createThemedStyles, useVisualTheme } from '../../constants/visualTheme';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -15,10 +15,11 @@ export default function TabLayout() {
   const narrow = useWindowDimensions().width <= 375;
   return (
     <Tabs
-      screenListeners={{ tabPress: playTapSound }}
       screenOptions={{
         headerShown: false,
-        tabBarButton: props => <PlatformPressable {...props} android_disableSound />,
+        tabBarButton: props => (
+          <PlatformPressable {...props} {...tapPressOptions} onPressIn={getTapPressIn(props)} />
+        ),
         tabBarActiveTintColor: theme.colors.navTint,
         tabBarInactiveTintColor: theme.colors.muted,
         tabBarLabelStyle: {
