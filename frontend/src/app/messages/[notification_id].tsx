@@ -2,7 +2,8 @@
 import { ScreenScrollView as ScrollView } from '../../components/visual/ScreenScrollView';
 import { GlassCard } from '../../components/visual/GlassCard';
 import { useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, TextInput } from 'react-native';
+import { ActivityIndicator, Text, TextInput } from 'react-native';
+import { Pressable } from '../../components/ui/TapPressable';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ApiError } from '../../api/client';
 import { sendSupport } from '../../api/notifications';

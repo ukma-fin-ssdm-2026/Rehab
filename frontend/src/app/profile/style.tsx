@@ -2,7 +2,8 @@
 import { ScreenScrollView as ScrollView } from '../../components/visual/ScreenScrollView';
 import { GlassCard } from '../../components/visual/GlassCard';
 import { useState } from 'react';
-import { Modal, Pressable, Text, View } from 'react-native';
+import { Modal, Text, View } from 'react-native';
+import { Pressable } from '../../components/ui/TapPressable';
 import { updateProfilePreferences } from '../../api/profile';
 import { Button } from '../../components/ui/Button';
 import { ScreenState } from '../../components/ui/ScreenState';

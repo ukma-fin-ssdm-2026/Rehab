@@ -3,7 +3,8 @@ import { ScreenScrollView as ScrollView } from '../../components/visual/ScreenSc
 import { GlassCard } from '../../components/visual/GlassCard';
 import { useProfile } from '../../profile/ProfileProvider';
 import { useMessageText } from '../../messages/useMessageText';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { Pressable } from '../../components/ui/TapPressable';
 import { useProgressStatistics } from '../../progress/useProgressStatistics';
 import { createThemedStyles, useVisualTheme } from '../../constants/visualTheme';
 import { FIXED_GOAL_DAYS, GOAL_LABELS, GOAL_DESCRIPTIONS } from '../../constants/goals';

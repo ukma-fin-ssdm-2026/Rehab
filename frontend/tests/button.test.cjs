@@ -21,6 +21,7 @@ const mocks = {
     Pressable: 'Pressable', Text: 'Text', View: 'View', ActivityIndicator: 'ActivityIndicator',
     StyleSheet: { create: styles => styles, absoluteFill: {} },
   },
+  './TapPressable': { Pressable: 'Pressable' },
   'expo-linear-gradient': { LinearGradient: 'LinearGradient' },
   '../../constants/visualTheme': { useVisualTheme: () => theme, createThemedStyles: build => () => build(theme) },
 };

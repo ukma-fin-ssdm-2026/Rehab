@@ -6,7 +6,8 @@ import { relapseLabel } from '../../messages/catalog';
 
 import { useCallback, useState } from 'react';
 import { router, useFocusEffect } from 'expo-router';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { Pressable } from '../../components/ui/TapPressable';
 import { getMyAccount } from '../../api/auth';
 import { listEntries, type CalendarEntry } from '../../api/calendar';
 import { dayStatus, kyivDate, shiftedMonth, triggers } from '../../calendar/rules';

@@ -1,5 +1,6 @@
 // Згенеровано Codex за даними Марії.
-import { Pressable, Text } from 'react-native';
+import { Text } from 'react-native';
+import { Pressable } from '../ui/TapPressable';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useAuth } from '../../auth/AuthProvider';

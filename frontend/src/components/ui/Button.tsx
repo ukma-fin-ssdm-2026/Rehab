@@ -1,6 +1,7 @@
 // Згенеровано Codex за даними Марії.
 import { LinearGradient } from 'expo-linear-gradient';
-import { ActivityIndicator, Pressable, Text, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Text, StyleSheet, View } from 'react-native';
+import { Pressable } from './TapPressable';
 import { createThemedStyles, useVisualTheme } from '../../constants/visualTheme';
 
 export function Button({

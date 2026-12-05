@@ -18,6 +18,7 @@ test('reporting a received comment passes the private notification ID to evidenc
   'react/jsx-runtime': {jsx, jsxs:jsx, Fragment:'Fragment'},
     'react-native': Object.fromEntries(['ActivityIndicator','Pressable','ScrollView','Text','TextInput','View'].map(x=>[x,x])),
     'expo-router': {router:{push:route=>routes.push(route),back(){}},useLocalSearchParams:()=>({notification_id:'9'})},
+    '../../components/ui/TapPressable': { Pressable:'Pressable' },
     '../../api/client': {ApiError: class extends Error {}},
     '../../api/notifications': {sendSupport(){}},
     '../../auth/AuthProvider': {useAuth:()=>({user:{user_id:2}})},

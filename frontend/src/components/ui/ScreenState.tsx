@@ -1,5 +1,6 @@
 // Згенеровано Codex за даними Марії.
-import { ActivityIndicator, Pressable, Text, View, StyleSheet } from 'react-native';
+import { ActivityIndicator, Text, View, StyleSheet } from 'react-native';
+import { Pressable } from './TapPressable';
 import { createThemedStyles, useVisualTheme } from '../../constants/visualTheme';
 
 type ScreenStateProps = {

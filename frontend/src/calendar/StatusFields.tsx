@@ -2,7 +2,8 @@
 import { GlassCard } from '../components/visual/GlassCard';
 import { useProfile } from '../profile/ProfileProvider';
 import { relapseLabel } from '../messages/catalog';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { Pressable } from '../components/ui/TapPressable';
 import type { DayStatus, TriggerCategory } from '../api/calendar';
 import { triggers } from './rules';
 import { useCalendarStyles } from './styles';

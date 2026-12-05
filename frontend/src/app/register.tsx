@@ -1,6 +1,8 @@
+// Згенеровано Codex за даними Марії.
 import { ScreenScrollView as ScrollView } from '../components/visual/ScreenScrollView';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native';
+import { Pressable } from '../components/ui/TapPressable';
 import { Redirect, router } from 'expo-router';
 import { useAuth } from '../auth/AuthProvider';
 import { validateRegistration } from '../auth/credentialForms';

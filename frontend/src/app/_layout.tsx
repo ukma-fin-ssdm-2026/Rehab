@@ -1,5 +1,6 @@
 // Згенеровано Codex за даними Марії.
 import { useVisualTheme } from '../constants/visualTheme';
+import { useTapAudio } from '../audio/tapSound';
 import { Stack, usePathname } from 'expo-router';
 import { BackButton } from '../components/navigation/BackButton';
 import { showBack } from '../navigation/back';
@@ -55,6 +56,7 @@ function ProtectedNavigation() {
 }
 
 export default function RootLayout() {
+  useTapAudio();
   return (
     <AuthProvider>
       <ProfileProvider>

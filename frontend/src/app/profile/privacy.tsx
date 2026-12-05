@@ -2,7 +2,8 @@
 import { ScreenScrollView as ScrollView } from '../../components/visual/ScreenScrollView';
 import { GlassCard } from '../../components/visual/GlassCard';
 import { useEffect, useState } from 'react';
-import { Pressable, Text } from 'react-native';
+import { Text } from 'react-native';
+import { Pressable } from '../../components/ui/TapPressable';
 import { router } from 'expo-router';
 import { apiRequest } from '../../api/client';
 import { useAuth } from '../../auth/AuthProvider';
