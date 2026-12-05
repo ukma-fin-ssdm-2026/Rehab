@@ -36,6 +36,31 @@ test('notification API keeps pagination, ownership and empty read body', async (
   assert.deepEqual(JSON.parse(calls[4][1].body),{text:'<b>Поруч</b>'});
   await assert.rejects(api.sendSupport(3,'   '));
 });
+// AI-GENERATED START
+test('notification actions open the right destination and mark reminders read first', async () => {
+  const { notificationActionLabel, openNotificationAction } = load('messages/navigation.ts');
+  assert.equal(notificationActionLabel('daily_reminder', false, false), 'Відкрити запис за день');
+  assert.equal(notificationActionLabel('relapse', true, true), 'Статистика й підтримка');
+  assert.equal(notificationActionLabel('support_comment', false, false), 'Відкрити коментар');
+  const events = [];
+  const navigate = route => events.push(['navigate', route]);
+  const markRead = async id => events.push(['read', id]);
+  await openNotificationAction({ notification_id: 4, kind: 'daily_reminder', business_date: '2026-12-01' }, markRead, navigate);
+  assert.deepEqual(JSON.parse(JSON.stringify(events)), [
+    ['read', 4],
+    ['navigate', { pathname: '/add-entry', params: { date: '2026-12-01' } }],
+  ]);
+  events.length = 0;
+  await openNotificationAction({ notification_id: 5, kind: 'relapse' }, markRead, navigate);
+  assert.deepEqual(JSON.parse(JSON.stringify(events)), [['navigate', { pathname: '/messages/[notification_id]', params: { notification_id: '5' } }]]);
+  events.length = 0;
+  await openNotificationAction({ notification_id: 6, kind: 'support_comment' }, markRead, navigate);
+  assert.deepEqual(JSON.parse(JSON.stringify(events)), [['navigate', { pathname: '/messages/[notification_id]', params: { notification_id: '6' } }]]);
+  events.length = 0;
+  await assert.rejects(openNotificationAction({ notification_id: 7, kind: 'daily_reminder', business_date: '2026-12-02' }, async () => { throw new Error('offline'); }, navigate));
+  assert.deepEqual(events, []);
+});
+// AI-GENERATED END
 test('screen-scoped sender prevents double submit and releases after failure', async () => {
   let resolve;let count=0;
   const {createSupportSender}=load('messages/support.ts');

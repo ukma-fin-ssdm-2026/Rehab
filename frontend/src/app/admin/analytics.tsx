@@ -1,9 +1,8 @@
 import { ScreenScrollView as ScrollView } from '../../components/visual/ScreenScrollView';
 import { GlassCard } from '../../components/visual/GlassCard';
 // AI-GENERATED START
-import { useCallback, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Svg, { Circle, Path } from 'react-native-svg';
+import { useCallback, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import {
   fetchOverview, fetchTriggerDistribution,
@@ -15,25 +14,14 @@ import { theme } from '../../constants/theme';
 const LABELS: Record<TriggerCategory, string> = {
   stress: 'Стрес', holiday: 'Свято', social: 'Соціальний тиск', other: 'Інше',
 };
-// Колір не єдиний носій інформації: легенда завжди показує назву, кількість і відсоток.
 const COLORS: Record<TriggerCategory, string> = {
   stress: '#ACB866', holiday: '#C4A6D8', social: '#7FAE9D', other: '#D7A3B4',
 };
-const SIZE = 220;
-const R = 100;
-const C = SIZE / 2;
-
-function arcPath(startAngle: number, endAngle: number): string {
-  const pt = (a: number) => `${C + R * Math.cos(a)} ${C + R * Math.sin(a)}`;
-  const large = endAngle - startAngle > Math.PI ? 1 : 0;
-  return `M ${C} ${C} L ${pt(startAngle)} A ${R} ${R} 0 ${large} 1 ${pt(endAngle)} Z`;
-}
 
 export default function AdminAnalytics() {
   const [data, setData] = useState<TriggerDistribution | null>(null);
   const [overview, setOverview] = useState<AdminOverview | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [selected, setSelected] = useState<TriggerCategory | null>(null);
 
   const load = useCallback(async () => {
     setError(null);
@@ -50,23 +38,12 @@ export default function AdminAnalytics() {
     void load();
   }, [load]));
 
-  const slices = useMemo(() => {
-    if (!data || data.total === 0) return [];
-    let angle = -Math.PI / 2;
-    return data.categories.filter((c) => c.count > 0).map((c) => {
-      const sweep = (c.count / data.total) * 2 * Math.PI;
-      const slice = { ...c, start: angle, end: angle + sweep };
-      angle += sweep;
-      return slice;
-    });
-  }, [data]);
-
   if ((!data || !overview) && !error) return <ScreenState state="loading" />;
   if (!data || !overview) {
     return <ScreenState state="error" message={error ?? undefined} onRetry={() => { void load(); }} />;
   }
 
-  const chosen = data.categories.find((c) => c.category === selected);
+  const maxCount = Math.max(...data.categories.map((category) => category.count), 1);
   const counters = [
     { label: 'Реєстрацій за 30 днів', value: overview.registrations_last_30_days },
     { label: 'Активних менторів', value: overview.active_mentors },
@@ -85,42 +62,23 @@ export default function AdminAnalytics() {
         ))}
       </View>
       <Text style={styles.note}>Станом на {overview.current_date} (Київ). Без персональних даних.</Text>
+      <Text style={styles.total}>Усього {data.total} записів</Text>
       {data.total === 0 ? (
         <ScreenState state="empty" message="За останні 30 днів немає зривів із вказаною категорією." />
       ) : (
       <>
       <Text style={styles.title}>Тригери зривів, {data.period_start} — {data.period_end}</Text>
-      <Text style={styles.note}>
-        Анонімні дані: лише зриви з вказаною категорією ({data.total}). Відсотки округлено до 0,1,
-        тому сума може відрізнятися від 100.
-      </Text>
-      <Svg width={SIZE} height={SIZE} accessibilityLabel="Кругова діаграма тригерів">
-        {slices.length === 1 ? (
-          <Circle cx={C} cy={C} r={R} fill={COLORS[slices[0].category]} onPress={() => setSelected(slices[0].category)} />
-        ) : (
-          slices.map((s) => (
-            <Path
-              key={s.category}
-              d={arcPath(s.start, s.end)}
-              fill={COLORS[s.category]}
-              stroke={s.category === selected ? theme.colors.text : theme.colors.surface}
-              strokeWidth={s.category === selected ? 3 : 1}
-              onPress={() => setSelected(s.category)}
-            />
-          ))
-        )}
-      </Svg>
-      {chosen && (
-        <Text style={styles.selected}>
-          {LABELS[chosen.category]}: {chosen.count} ({chosen.percentage}%)
-        </Text>
-      )}
-      <View style={styles.legend}>
-        {data.categories.map((c) => (
-          <Pressable key={c.category} style={styles.row} onPress={() => setSelected(c.category)}>
-            <View style={[styles.dot, { backgroundColor: COLORS[c.category] }]} />
-            <Text style={styles.rowText}>{LABELS[c.category]} — {c.count} ({c.percentage}%)</Text>
-          </Pressable>
+      <View style={styles.chart} accessibilityLabel="Горизонтальна діаграма тригерів за останні 30 днів">
+        {data.categories.map((category) => (
+          <View key={category.category} style={styles.row}>
+            <View style={styles.rowHeading}>
+              <Text style={styles.rowText}>{LABELS[category.category]}</Text>
+              <Text style={styles.rowValue}>{category.count} ({category.percentage}%)</Text>
+            </View>
+            <View style={styles.track}>
+              <View style={[styles.bar, { width: `${(category.count / maxCount) * 100}%`, backgroundColor: COLORS[category.category] }]} />
+            </View>
+          </View>
         ))}
       </View>
       </>
@@ -141,10 +99,13 @@ const styles = StyleSheet.create({
   counterLabel: { color: theme.colors.muted },
   title: { color: theme.colors.text, fontWeight: '500', fontSize: 16, textAlign: 'center' },
   note: { color: theme.colors.muted, textAlign: 'center' },
-  selected: { color: theme.colors.text, fontWeight: '500' },
-  legend: { alignSelf: 'stretch', gap: 8 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
-  dot: { width: 16, height: 16, borderRadius: 8 },
-  rowText: { color: theme.colors.text },
+  total: { alignSelf: 'stretch', color: theme.colors.text, fontWeight: '600', fontSize: 16 },
+  chart: { alignSelf: 'stretch', gap: 14 },
+  row: { gap: 6 },
+  rowHeading: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
+  rowText: { color: theme.colors.text, flexShrink: 1 },
+  rowValue: { color: theme.colors.text, fontWeight: '500' },
+  track: { height: 12, borderRadius: 6, overflow: 'hidden', backgroundColor: theme.colors.accent },
+  bar: { height: '100%', borderRadius: 6 },
 });
 // AI-GENERATED END

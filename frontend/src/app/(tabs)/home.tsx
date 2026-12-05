@@ -12,6 +12,9 @@ import { router } from 'expo-router';
 import { useProgressStatistics } from '../../progress/useProgressStatistics';
 import { theme } from '../../constants/theme';
 import { FIXED_GOAL_DAYS, GOAL_LABELS } from '../../constants/goals';
+// AI-GENERATED START
+import { Ionicons } from '@expo/vector-icons';
+// AI-GENERATED END
 
 export default function HomeScreen() {
   const messageText=useMessageText();
@@ -27,9 +30,13 @@ export default function HomeScreen() {
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.headerRow}>
         <View style={styles.brandRow}><LotusMark size={26} /><Text style={styles.eyebrow}>ТВІЙ ПРОСТІР</Text></View>
+        {/* AI-GENERATED START */}
         <Pressable style={styles.mailButton} accessibilityRole="button" accessibilityLabel={unread.error ? 'Повідомлення. Не вдалося оновити лічильник' : `Повідомлення. Непрочитаних: ${unread.data?.count ?? 'завантаження'}`} onPress={()=>router.push('/messages')}>
-          <Text style={styles.retryText}>✉{unread.data ? ` ${unread.data.count}` : unread.error ? ' !' : '…'}</Text>
+          <Ionicons name="notifications-outline" size={24} color={theme.colors.text} />
+          {unread.data && unread.data.count > 0 && <View style={styles.unreadBadge}><Text style={styles.unreadBadgeText}>{unread.data.count > 99 ? '99+' : unread.data.count}</Text></View>}
+          {unread.error && <View style={styles.unreadDot} />}
         </Pressable>
+        {/* AI-GENERATED END */}
       </View>
       <Text style={styles.title}>{profile && profile.message_style !== 'formal' ? messageText('home.motivation',profile.message_style).title : 'Привіт!'}</Text>
       <Text style={styles.subtitle}>
@@ -116,7 +123,12 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  mailButton: { ...theme.effects.card, minWidth:44, minHeight:44, borderRadius:17, paddingHorizontal:12, justifyContent:'center', alignItems:'center', backgroundColor:theme.colors.surface, borderWidth:1, borderColor:theme.colors.border },
+  // AI-GENERATED START
+  mailButton: { ...theme.effects.card, width:54, height:54, borderRadius:19, justifyContent:'center', alignItems:'center', backgroundColor:theme.colors.surface, borderWidth:1, borderColor:theme.colors.border },
+  unreadBadge: { position:'absolute', top:-5, right:-5, minWidth:22, height:22, paddingHorizontal:5, borderRadius:11, alignItems:'center', justifyContent:'center', backgroundColor:'#D94F64', borderWidth:2, borderColor:theme.colors.background },
+  unreadBadgeText: { color:'#FFFFFF', fontSize:11, fontWeight:'700' },
+  unreadDot: { position:'absolute', top:2, right:2, width:10, height:10, borderRadius:5, backgroundColor:'#D94F64' },
+  // AI-GENERATED END
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   headerRow: {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap'},
   container: {
