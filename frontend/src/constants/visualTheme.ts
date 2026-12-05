@@ -8,11 +8,12 @@ export function useVisualTheme(): VisualTheme {
 }
 
 /** Build each style sheet once per palette, shared by its consumers. */
-export function createThemedStyles<T>(createStyles: (theme: VisualTheme) => T) {
+export function createThemedStyles<T extends object>(createStyles: (theme: VisualTheme) => T) {
   const cache = new WeakMap<VisualTheme, T>();
   return function useThemedStyles() {
     const theme = useVisualTheme();
-    if (cache.has(theme)) return cache.get(theme) as T;
+    const cached = cache.get(theme);
+    if (cached) return cached;
     const styles = createStyles(theme);
     cache.set(theme, styles);
     return styles;

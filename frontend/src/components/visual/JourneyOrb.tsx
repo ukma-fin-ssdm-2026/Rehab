@@ -39,7 +39,7 @@ const useStyles = createThemedStyles(theme => StyleSheet.create({
   landscape: { flex: 1, borderRadius: 999, overflow: 'hidden', justifyContent: 'center',
     alignItems: 'center', gap: 7, backgroundColor: theme.colors.surface,
     borderWidth: 1, borderColor: theme.colors.orbBorder },
-  illustratedLandscape: { paddingBottom: 34, gap: 4 },
+  illustratedLandscape: { paddingBottom: 70, gap: 4 },
   image: { width: '100%', height: '100%', borderRadius: 999 },
   shade: { ...StyleSheet.absoluteFill, backgroundColor: theme.colors.orbShade },
   label: { color: theme.colors.heroMuted, fontSize: 13, textAlign: 'center' },

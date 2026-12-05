@@ -18,7 +18,12 @@ function ProtectedNavigation() {
   }
   const isUser = !!user && user.role !== 'admin';
   return (
-    <Stack screenOptions={{ contentStyle: { backgroundColor: theme.colors.background }, headerShown: !!user && !onboardingPending && showBack(pathname), header: () => <BackButton /> }}>
+    <Stack screenOptions={{
+      contentStyle: { backgroundColor: theme.colors.background },
+      statusBarStyle: theme.id === 'humorous' ? 'dark' : undefined,
+      headerShown: !!user && !onboardingPending && showBack(pathname),
+      header: () => <BackButton />,
+    }}>
       <Stack.Screen name="index" />
       <Stack.Protected guard={!loading && !user}>
         <Stack.Screen name="login" />

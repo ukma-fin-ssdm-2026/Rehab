@@ -1,6 +1,6 @@
 // Згенеровано Codex за даними Марії.
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, useWindowDimensions } from 'react-native';
 import type { ComponentProps } from 'react';
 
 import { Tabs } from 'expo-router';
@@ -10,19 +10,23 @@ import { Ionicons } from '@expo/vector-icons';
 export default function TabLayout() {
   const theme = useVisualTheme();
   const insets = useSafeAreaInsets();
+  const narrow = useWindowDimensions().width <= 375;
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: theme.colors.navTint,
         tabBarInactiveTintColor: theme.colors.muted,
-        tabBarLabelStyle: { fontSize: 10, fontWeight: '400' },
+        tabBarLabelStyle: {
+          fontSize: narrow ? 9 : 10, fontWeight: '400',
+          ...(narrow ? { position: 'absolute', left: 1, right: 1, bottom: 5 } : {}),
+        },
         tabBarIconStyle: { height: 36 },
         tabBarStyle: {
           backgroundColor: theme.colors.surface,
           borderTopColor: theme.colors.border, borderColor: theme.colors.border,
           borderWidth: 1, borderRadius: 28, height: 78 + insets.bottom,
-          paddingTop: 8, paddingBottom: 8 + insets.bottom, marginHorizontal: 10, marginBottom: 8,
+          paddingTop: 8, paddingBottom: 8 + insets.bottom, marginHorizontal: narrow ? 6 : 10, marginBottom: 8,
           ...theme.effects.card,
         },
       }}

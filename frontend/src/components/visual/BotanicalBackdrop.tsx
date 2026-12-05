@@ -7,7 +7,7 @@ import { useVisualTheme } from '../../constants/visualTheme';
 import { themeArt } from './themeArt';
 
 /** Decorative local assets, excluded from input and accessibility. */
-export function BotanicalBackdrop({ emphasized }: { emphasized: boolean }) {
+export function BotanicalBackdrop({ emphasized = false }: { emphasized?: boolean } = {}) {
   const glowId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
   const theme = useVisualTheme();
   const formal = theme.id === 'formal';
