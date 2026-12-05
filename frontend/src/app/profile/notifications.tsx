@@ -20,8 +20,6 @@ export default function NotificationSettingsScreen() {
 
   async function change(enabled: boolean) {
     if (!profile || saving) return;
-    // The Android switch already follows the system touch sound setting.
-    if (Platform.OS !== 'android') playTapSound();
     setSaving(true);
     setError('');
     try {
@@ -46,6 +44,8 @@ export default function NotificationSettingsScreen() {
         <Switch value={profile.email_reminders_enabled} disabled={saving}
           accessibilityLabel="Дублювати щоденне нагадування на пошту"
           onValueChange={value => { void change(value); }}
+          onPointerDown={Platform.OS === 'web' && !saving ? playTapSound : undefined}
+          onTouchStart={Platform.OS === 'ios' && !saving ? playTapSound : undefined}
           trackColor={{ false: theme.colors.border, true: theme.colors.primary }}
           thumbColor={theme.colors.switchThumb}
           {...(Platform.OS === 'web' && theme.id !== 'formal'
