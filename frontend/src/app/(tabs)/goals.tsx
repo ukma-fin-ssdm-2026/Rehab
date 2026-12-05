@@ -252,7 +252,7 @@ const useStyles = createThemedStyles(theme => StyleSheet.create({
     borderWidth: 2,
   },
   goalCardCompleted: {
-    opacity: 0.65,
+    opacity: theme.id === 'formal' ? 0.65 : 1,
   },
   goalIcon: {
     width: 44,

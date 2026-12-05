@@ -52,8 +52,37 @@ test('the new palettes keep text and controls legible', () => {
     }
     assertContrast(colors.soberText, colors.soberSurface, `${style} sober calendar day`);
     assertContrast(colors.danger, colors.dangerSurface, `${style} relapse calendar day`);
+    assertContrast(colors.switchThumb, colors.primary, `${style} switch on`, 3);
+    assertContrast(colors.switchThumb, colors.border, `${style} switch off`, 3);
     assertContrast(colors.highlight, colors.progressTrack, `${style} progress`, 3);
     assertContrast(colors.icon, gradients.icon[0], `${style} icon badge`, 3);
   }
 });
 
+
+function rgb(hex) {
+  return hex.slice(1).match(/../g).map(part => Number.parseInt(part, 16));
+}
+
+function composite(color, background, opacity) {
+  const base = rgb(background);
+  return '#' + rgb(color).map((channel, index) =>
+    Math.round(channel * opacity + base[index] * (1 - opacity)).toString(16).padStart(2, '0')).join('');
+}
+
+test('the new palettes preserve button contrast during the shared press feedback', () => {
+  for (const style of ['zen', 'humorous', 'strict']) {
+    const { colors, gradients } = getVisualTheme(style);
+    for (const surface of [colors.background, colors.surface, ...gradients.card]) {
+      for (const [label, foreground, stops] of [
+        ['primary', colors.onPrimary, gradients.button],
+        ['outline', colors.danger, gradients.outline],
+      ]) {
+        for (const stop of stops) {
+          assertContrast(composite(foreground, surface, 0.72), composite(stop, surface, 0.72),
+            `${style} pressed ${label} on ${surface}`);
+        }
+      }
+    }
+  }
+});

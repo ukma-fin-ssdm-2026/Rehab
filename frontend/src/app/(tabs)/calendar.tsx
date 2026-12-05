@@ -159,6 +159,7 @@ export default function CalendarScreen() {
                     status === 'relapse' && styles.relapseDay,
                     isToday && styles.today,
                     isSelected && styles.selectedDay,
+                    isSelected && status === 'sober' && styles.selectedSoberDay,
                   ]}
                 >
                   <Text
@@ -371,6 +372,9 @@ const useStyles = createThemedStyles(theme => StyleSheet.create({
   selectedDay: {
     borderColor: theme.colors.primaryDark,
     borderWidth: 2,
+  },
+  selectedSoberDay: {
+    borderColor: theme.id === 'formal' ? theme.colors.primaryDark : theme.colors.soberText,
   },
   selectedDayText: {
     color: theme.colors.text,
