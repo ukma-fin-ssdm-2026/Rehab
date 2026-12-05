@@ -8,7 +8,8 @@ import { LotusMark } from '../../components/visual/LotusMark';
 import { useUnreadMessages } from '../../messages/useMessages';
 import { useProfile } from '../../profile/ProfileProvider';
 import { useMessageText } from '../../messages/useMessageText';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable } from '../../components/ui/TapPressable';
 import { router } from 'expo-router';
 import { useProgressStatistics } from '../../progress/useProgressStatistics';
 import { createThemedStyles, useVisualTheme } from '../../constants/visualTheme';
@@ -19,6 +20,8 @@ import { Ionicons } from '@expo/vector-icons';
 
 export default function HomeScreen() {
   const theme = useVisualTheme();
+  const { width } = useWindowDimensions();
+  const compactTitle = width <= 340 && theme.id !== 'formal';
   const styles = useStyles();
   const messageText=useMessageText();
   const unread = useUnreadMessages();
@@ -41,7 +44,7 @@ export default function HomeScreen() {
         </Pressable>
         {/* AI-GENERATED END */}
       </View>
-      <Text style={styles.title}>{profile && profile.message_style !== 'formal' ? messageText('home.motivation',profile.message_style).title : 'Привіт!'}</Text>
+      <Text style={[styles.title, compactTitle && styles.compactTitle]}>{profile && profile.message_style !== 'formal' ? messageText('home.motivation',profile.message_style).title : 'Привіт!'}</Text>
       <Text style={styles.subtitle}>
         {motivation}
       </Text>
@@ -152,6 +155,7 @@ const useStyles = createThemedStyles(theme => StyleSheet.create({
     fontWeight: '400',
     color: theme.colors.text,
   },
+  compactTitle: { fontSize: 27 },
   subtitle: {
     fontSize: 15,
     lineHeight: 22,
