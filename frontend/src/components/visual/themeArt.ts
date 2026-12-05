@@ -8,3 +8,9 @@ export const themeArt: Record<MessageStyle, ImageSourcePropType> = {
   humorous: require('../../../assets/visual/humorous-cat.jpg'),
   strict: require('../../../assets/visual/strict-ruins.jpg'),
 };
+
+export const homeBackdropArt: Record<Exclude<MessageStyle, 'formal'>, ImageSourcePropType> = {
+  zen: require('../../../assets/visual/home-zen.jpg'),
+  humorous: require('../../../assets/visual/home-humorous.jpg'),
+  strict: require('../../../assets/visual/home-strict.jpg'),
+};

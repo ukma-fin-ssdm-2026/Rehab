@@ -180,6 +180,7 @@ const useStyles = createThemedStyles(theme => StyleSheet.create({
   grid: {
     flexDirection: 'row',
     gap: 12,
+    marginTop: theme.id === 'zen' ? 32 : 0,
   },
   card: { ...theme.effects.card,
     flex: 1,
