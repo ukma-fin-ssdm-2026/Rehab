@@ -98,7 +98,7 @@
 |---|---|---|
 | US-009, US-010 | FR-011, FR-012, FR-013, SEC-001, SEC-002 | Auth/JWT/session; test_auth_postgres.py, test_auth_revocation.py та клієнтські lifecycle-тести |
 | US-011 | FR-014, FR-015, SEC-001, SEC-002 | Profile/avatar/preferences; test_profile_postgres_integration.py, test_message_styles.py |
-| US-012 | FR-003, FR-015 | test_support_comments.py, test_reminders.py, test_email_reminders.py; за звітом Софії два технічні Gmail-листи отримано 30.10; Render job/лист від job ще не перевірені |
+| US-012 | FR-003, FR-015 | test_support_comments.py, test_reminders.py, test_email_reminders.py; результати онлайн-перевірки доставки зафіксовано у [звіті розгортання](../deployment/render-neon.md) |
 
 ## Використання ШІ — оновлення документації
 
