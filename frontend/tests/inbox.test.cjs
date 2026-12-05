@@ -43,6 +43,20 @@ test('inbox lifecycle polls while focused, drops old owners and cancels on blur'
  cleanup();calls[3].resolve({count:99});await flush();assert.equal(render().data.count,1);
  assert.equal(timer,null);assert.equal(Object.keys(events).length,0);
 });
+// AI-GENERATED START
+test('opening a notification detail marks that notification read',async()=>{
+ let focus,cursor=0,states=[],reads=[];
+ const hooks=load('messages/useMessages.ts',{
+  react:{useCallback:fn=>fn,useRef:initial=>({current:initial}),useState:initial=>{const i=cursor++;states[i]??=initial;return [states[i],value=>{states[i]=value;}];}},
+  'expo-router':{useFocusEffect:fn=>{focus=fn;}},'../auth/AuthProvider':{useAuth:()=>({user:{user_id:2}})},
+  '../profile/ProfileProvider':{useProfile:()=>({profile:{message_style:'formal'}})},
+  '../api/notifications':{markNotificationRead:async id=>{reads.push(id);return {notification_id:id};},getUnreadCount:async()=>({count:0}),listNotifications:async()=>({items:[],total:0})},
+  '../progress/request':load('progress/request.ts'),'./inbox':load('messages/inbox.ts'),'./useMessageText':{useMessageVariation:()=>0},
+ },{setInterval:()=>1,clearInterval:()=>{}});
+ hooks.useMessage(8);const cleanup=focus();await new Promise(resolve=>setImmediate(resolve));
+ assert.deepEqual(reads,[8]);cleanup();
+});
+// AI-GENERATED END
 test('messages navigation rejects guest, admin and pending onboarding',()=>{
  let auth={user:null,loading:false,onboardingPending:false};
  const screen=load('app/messages/_layout.tsx',{
