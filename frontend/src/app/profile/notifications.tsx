@@ -3,6 +3,7 @@ import { ScreenScrollView as ScrollView } from '../../components/visual/ScreenSc
 import { GlassCard } from '../../components/visual/GlassCard';
 import { useState } from 'react';
 import { Platform, Switch, Text } from 'react-native';
+import { playTapSound } from '../../audio/tapSound';
 import { updateProfilePreferences } from '../../api/profile';
 import { Button } from '../../components/ui/Button';
 import { ScreenState } from '../../components/ui/ScreenState';
@@ -19,6 +20,8 @@ export default function NotificationSettingsScreen() {
 
   async function change(enabled: boolean) {
     if (!profile || saving) return;
+    // The Android switch already follows the system touch sound setting.
+    if (Platform.OS !== 'android') playTapSound();
     setSaving(true);
     setError('');
     try {

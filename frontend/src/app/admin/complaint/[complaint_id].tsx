@@ -1,8 +1,10 @@
+// Згенеровано Codex за даними Марії.
 import { ScreenScrollView as ScrollView } from '../../../components/visual/ScreenScrollView';
 import { GlassCard } from '../../../components/visual/GlassCard';
 // AI-GENERATED START
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { Pressable } from '../../../components/ui/TapPressable';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { decideComplaint, fetchComplaint, type AdminComplaint } from '../../../api/admin';
 import { formatDate, STATUS_LABELS } from '../../../admin/labels';

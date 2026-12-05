@@ -8,6 +8,7 @@ test('humorous style requires confirmation, and cancellation does not change pre
   '../../components/visual/GlassCard':{GlassCard:'View'},
   'react/jsx-runtime':{jsx,jsxs:jsx},
   'react-native':{Modal:'Modal',Pressable:'Pressable',ScrollView:'ScrollView',Text:'Text',View:'View'},
+  '../../components/ui/TapPressable':{Pressable:'Pressable'},
   '../../api/profile':{updateProfilePreferences:async value=>{changes.push(value.message_style);}},
   '../../components/ui/Button':{Button:'Button'},'../../components/ui/ScreenState':{ScreenState:'ScreenState'},
   '../../constants/visualTheme':{useVisualTheme:()=>({colors:{}})},'../../profile/styles':{useProfileStyles:()=>({})},

@@ -2,7 +2,8 @@
 import { ScreenScrollView as ScrollView } from '../components/visual/ScreenScrollView';
 import { GlassCard } from '../components/visual/GlassCard';
 import { useState } from 'react';
-import { Modal, Platform, Pressable, Text, View } from 'react-native';
+import { Modal, Platform, Text, View } from 'react-native';
+import { Pressable } from '../components/ui/TapPressable';
 import { router } from 'expo-router';
 import type { Relationship } from '../api/mentorship';
 import { Button } from '../components/ui/Button';

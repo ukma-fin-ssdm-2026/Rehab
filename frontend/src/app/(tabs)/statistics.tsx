@@ -4,7 +4,8 @@ import { GlassCard } from '../../components/visual/GlassCard';
 import { useProfile } from '../../profile/ProfileProvider';
 import { useMessageText } from '../../messages/useMessageText';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { Pressable } from '../../components/ui/TapPressable';
 import { useProgressStatistics } from '../../progress/useProgressStatistics';
 import { createThemedStyles, useVisualTheme } from '../../constants/visualTheme';
 

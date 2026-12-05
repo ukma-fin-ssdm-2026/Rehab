@@ -1,7 +1,9 @@
+// Згенеровано Codex за даними Марії.
 import { BotanicalBackdrop } from '../../components/visual/BotanicalBackdrop';
 // AI-GENERATED START
 import { useCallback, useRef, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { Pressable } from '../../components/ui/TapPressable';
 import { Link, useFocusEffect } from 'expo-router';
 import { fetchComplaints, type AdminComplaint, type ComplaintFilter } from '../../api/admin';
 import { formatDate, STATUS_LABELS } from '../../admin/labels';
@@ -70,7 +72,9 @@ export default function AdminComplaints() {
 
   const header = (
     <View style={styles.header}>
-      <Link href="/admin/analytics" style={styles.link}>Статистика →</Link>
+      <Link href="/admin/analytics" asChild>
+        <Pressable accessibilityRole="link"><Text style={styles.link}>Статистика →</Text></Pressable>
+      </Link>
       <View style={styles.filters}>
         {FILTERS.map((f) => (
           <Pressable

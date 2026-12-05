@@ -3,7 +3,8 @@ import { ScreenScrollView as ScrollView } from '../../components/visual/ScreenSc
 import { GlassCard } from '../../components/visual/GlassCard';
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
+import { Pressable } from '../../components/ui/TapPressable';
 import { router } from 'expo-router';
 import { useAuth } from '../../auth/AuthProvider';
 import { Button } from '../../components/ui/Button';

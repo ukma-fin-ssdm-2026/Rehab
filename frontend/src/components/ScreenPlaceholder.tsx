@@ -1,7 +1,8 @@
 // Згенеровано Codex за даними Марії.
 import { GlassCard } from './visual/GlassCard';
 
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { Pressable } from './ui/TapPressable';
 import { router } from 'expo-router';
 import { createThemedStyles } from '../constants/visualTheme';
 
