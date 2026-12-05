@@ -1,7 +1,8 @@
+// Згенеровано Codex за даними Марії.
 import { StyleSheet } from 'react-native';
-import { theme } from '../constants/theme';
+import { createThemedStyles } from '../constants/visualTheme';
 
-export const styles = StyleSheet.create({
+export const useCalendarStyles = createThemedStyles(theme => StyleSheet.create({
   container: {
     flexGrow: 1,
     backgroundColor: theme.colors.background,
@@ -39,7 +40,7 @@ export const styles = StyleSheet.create({
     fontWeight: '500',
   },
   detailValue: {
-    color: '#D9B8ED',
+    color: theme.colors.detail,
     fontSize: 14,
     lineHeight: 21,
   },
@@ -143,7 +144,7 @@ export const styles = StyleSheet.create({
     opacity: 0.65,
   },
   buttonText: {
-    color: theme.colors.text,
+    color: theme.colors.onPrimary,
     fontWeight: '500',
     fontSize: 16,
   },
@@ -155,4 +156,4 @@ export const styles = StyleSheet.create({
     color: theme.colors.muted,
     fontWeight: '500',
   },
-});
+}));

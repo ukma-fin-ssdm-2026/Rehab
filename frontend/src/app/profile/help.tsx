@@ -1,8 +1,9 @@
+// Згенеровано Codex за даними Марії.
 import { ScreenScrollView as ScrollView } from '../../components/visual/ScreenScrollView';
 import { GlassCard } from '../../components/visual/GlassCard';
 import { useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
-import { profileStyles as styles } from '../../profile/styles';
+import { useProfileStyles } from '../../profile/styles';
 
 const questions = [
   {
@@ -48,6 +49,7 @@ const questions = [
 ];
 
 export default function HelpScreen() {
+  const styles = useProfileStyles();
   const [open, setOpen] = useState<number | null>(null);
   return (
     <ScrollView contentContainerStyle={styles.container}>

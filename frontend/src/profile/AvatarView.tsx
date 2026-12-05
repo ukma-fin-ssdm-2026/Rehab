@@ -1,7 +1,8 @@
+// Згенеровано Codex за даними Марії.
 import { useEffect, useState } from 'react';
 import { Image, Text, View } from 'react-native';
 import { getProfileAvatar } from '../api/profile';
-import { theme } from '../constants/theme';
+import { useVisualTheme } from '../constants/visualTheme';
 import type { ProfileOut } from './types';
 
 type AvatarState = {
@@ -11,6 +12,7 @@ type AvatarState = {
 };
 
 export function AvatarView({ profile, size = 82 }: { profile: ProfileOut; size?: number }) {
+  const theme = useVisualTheme();
   const [avatar, setAvatar] = useState<AvatarState | null>(null);
 
   useEffect(() => {

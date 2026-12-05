@@ -1,3 +1,4 @@
+// Згенеровано Codex за даними Марії.
 import { ScreenScrollView as ScrollView } from '../../components/visual/ScreenScrollView';
 import { GlassCard } from '../../components/visual/GlassCard';
 import { useProfile } from '../../profile/ProfileProvider';
@@ -5,7 +6,7 @@ import { useMessageText } from '../../messages/useMessageText';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useProgressStatistics } from '../../progress/useProgressStatistics';
-import { theme } from '../../constants/theme';
+import { createThemedStyles, useVisualTheme } from '../../constants/visualTheme';
 
 type Period = 'all' | 'week' | 'month' | 'year';
 
@@ -17,6 +18,8 @@ const periods: { label: string; value: Period }[] = [
 ];
 
 export default function StatisticsScreen() {
+  const theme = useVisualTheme();
+  const styles = useStyles();
   const {profile}=useProfile();
   const messageText=useMessageText();
   const [period, setPeriod] = useState<Period>('week');
@@ -148,7 +151,7 @@ export default function StatisticsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(theme => StyleSheet.create({
   container: {
     flexGrow: 1,
     padding: 22,
@@ -325,6 +328,6 @@ const styles = StyleSheet.create({
     color: theme.colors.text,
     fontWeight: '500',
   },
-});
+}));
 
 // Використання ШІ: ШІ підготував початковий перемикач періодів і порівняльні стовпчики за вимогами Марії.

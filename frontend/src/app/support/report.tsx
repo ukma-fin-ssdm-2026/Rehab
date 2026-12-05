@@ -1,3 +1,4 @@
+// Згенеровано Codex за даними Марії.
 import { ScreenScrollView as ScrollView } from '../../components/visual/ScreenScrollView';
 // AI-GENERATED START
 import { useCallback, useEffect, useState } from 'react';
@@ -11,7 +12,7 @@ import { formatDate } from '../../admin/labels';
 import { Button } from '../../components/ui/Button';
 import { FormField } from '../../components/ui/FormField';
 import { ScreenState } from '../../components/ui/ScreenState';
-import { theme } from '../../constants/theme';
+import { createThemedStyles } from '../../constants/visualTheme';
 import { useAuth } from '../../auth/AuthProvider';
 
 function positiveId(value: string | undefined): number | null {
@@ -28,6 +29,7 @@ export default function ReportMentorRoute() {
 }
 
 function ReportMentor() {
+  const styles = useStyles();
   const params = useLocalSearchParams<{ relationship_id?: string; notification_id?: string }>();
   const relationshipId = positiveId(params.relationship_id);
   const notificationId = positiveId(params.notification_id);
@@ -140,7 +142,7 @@ function ReportMentor() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(theme => StyleSheet.create({
   page: { padding: 16, gap: 12, backgroundColor: theme.colors.background, flexGrow: 1 },
   title: { color: theme.colors.text, fontSize: 22, fontWeight: '500' },
   note: { color: theme.colors.muted },
@@ -153,5 +155,5 @@ const styles = StyleSheet.create({
   },
   invalid: { borderColor: theme.colors.danger },
   error: { color: theme.colors.danger },
-});
+}));
 // AI-GENERATED END

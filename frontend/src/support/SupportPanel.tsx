@@ -1,3 +1,4 @@
+// Згенеровано Codex за даними Марії.
 import { ScreenScrollView as ScrollView } from '../components/visual/ScreenScrollView';
 import { GlassCard } from '../components/visual/GlassCard';
 import { useState } from 'react';
@@ -9,13 +10,14 @@ import { FormField } from '../components/ui/FormField';
 import { ScreenState } from '../components/ui/ScreenState';
 import { type MessageStyle } from '../messages/catalog';
 import { useMessageText } from '../messages/useMessageText';
-import { styles } from './styles';
+import { useSupportStyles } from './styles';
 import { useSupportData } from './useSupportData';
 
 export function SupportPanel({ messageStyle = 'formal', onReport }: {
   messageStyle?: MessageStyle;
   onReport?: (relationshipId: number) => void;
 }) {
+  const styles = useSupportStyles();
   const messageText=useMessageText();
   const { data, loading, error, busy, reload, join, leave, loadMore } = useSupportData();
   const [code, setCode] = useState('');

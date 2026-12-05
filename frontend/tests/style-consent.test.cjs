@@ -10,7 +10,7 @@ test('humorous style requires confirmation, and cancellation does not change pre
   'react-native':{Modal:'Modal',Pressable:'Pressable',ScrollView:'ScrollView',Text:'Text',View:'View'},
   '../../api/profile':{updateProfilePreferences:async value=>{changes.push(value.message_style);}},
   '../../components/ui/Button':{Button:'Button'},'../../components/ui/ScreenState':{ScreenState:'ScreenState'},
-  '../../constants/theme':{theme:{colors:{}}},'../../profile/styles':{profileStyles:{}},
+  '../../constants/visualTheme':{useVisualTheme:()=>({colors:{}})},'../../profile/styles':{useProfileStyles:()=>({})},
   '../../profile/ProfileProvider':{useProfile:()=>({profile:{message_style:'formal'},loading:false,refreshProfile:async()=>{}})},
  };
  const file=path.join(__dirname,'../src/app/profile/style.tsx');const module={exports:{}};

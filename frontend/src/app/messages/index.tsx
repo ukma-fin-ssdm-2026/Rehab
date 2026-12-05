@@ -1,3 +1,4 @@
+// Згенеровано Codex за даними Марії.
 import { ScreenScrollView as ScrollView } from '../../components/visual/ScreenScrollView';
 import { GlassCard } from '../../components/visual/GlassCard';
 import { useState } from 'react';
@@ -5,7 +6,7 @@ import { ActivityIndicator, Pressable, Text } from 'react-native';
 import { router } from 'expo-router';
 import { useAuth } from '../../auth/AuthProvider';
 import { useInbox } from '../../messages/useMessages';
-import { messageStyles as styles } from '../../messages/styles';
+import { useMessageStyles } from '../../messages/styles';
 // AI-GENERATED START
 import { markNotificationRead } from '../../api/notifications';
 import { notificationActionLabel, openNotificationAction } from '../../messages/navigation';
@@ -16,6 +17,7 @@ export default function MessagesScreen() {
   return <Inbox key={user?.user_id ?? 'guest'} />;
 }
 function Inbox() {
+  const styles = useMessageStyles();
   const [visible,setVisible]=useState(30);
   // AI-GENERATED START
   const [actionError,setActionError]=useState('');

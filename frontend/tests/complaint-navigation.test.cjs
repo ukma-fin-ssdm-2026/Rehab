@@ -23,7 +23,7 @@ test('reporting a received comment passes the private notification ID to evidenc
     '../../auth/AuthProvider': {useAuth:()=>({user:{user_id:2}})},
     '../../messages/useMessages': {useMessage:()=>({data,loading:false,error:null,reload(){}})},
     '../../messages/support': {createSupportSender:()=>()=>{}},
-    '../../messages/styles': {messageStyles:{}},
+    '../../messages/styles': {useMessageStyles:()=>({})},
   };
   const module = {exports:{}};
   const source = fs.readFileSync(path.join(__dirname,'../src/app/messages/[notification_id].tsx'),'utf8');

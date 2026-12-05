@@ -1,3 +1,4 @@
+// Згенеровано Codex за даними Марії.
 import { ScreenScrollView as ScrollView } from '../../components/visual/ScreenScrollView';
 import { GlassCard } from '../../components/visual/GlassCard';
 import { useState } from 'react';
@@ -7,9 +8,10 @@ import { changeProfilePassword } from '../../api/profile';
 import { useAuth } from '../../auth/AuthProvider';
 import { Button } from '../../components/ui/Button';
 import { FormField } from '../../components/ui/FormField';
-import { profileStyles as styles } from '../../profile/styles';
+import { useProfileStyles } from '../../profile/styles';
 
 export default function PasswordScreen() {
+  const styles = useProfileStyles();
   const { finishPasswordChange } = useAuth();
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');

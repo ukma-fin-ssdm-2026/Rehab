@@ -1,3 +1,4 @@
+// Згенеровано Codex за даними Марії.
 import { ScreenScrollView as ScrollView } from '../../components/visual/ScreenScrollView';
 import { GlassCard } from '../../components/visual/GlassCard';
 import { useState } from 'react';
@@ -10,12 +11,13 @@ import { Button } from '../../components/ui/Button';
 import { ScreenState } from '../../components/ui/ScreenState';
 import { useProfile } from '../../profile/ProfileProvider';
 import type { ProfileOut } from '../../profile/types';
-import { profileStyles as styles } from '../../profile/styles';
+import { useProfileStyles } from '../../profile/styles';
 
 function EditProfileForm({ profile, refreshProfile }: {
   profile: ProfileOut;
   refreshProfile: () => Promise<void>;
 }) {
+  const styles = useProfileStyles();
   const { refresh } = useAuth();
   const [name, setName] = useState(profile.name);
   const [nickname, setNickname] = useState(profile.nickname);

@@ -1,3 +1,4 @@
+// Згенеровано Codex за даними Марії.
 import { ScreenScrollView as ScrollView } from '../components/visual/ScreenScrollView';
 import { GlassCard } from '../components/visual/GlassCard';
 import { useState } from 'react';
@@ -6,9 +7,9 @@ import { router, useLocalSearchParams } from 'expo-router';
 import type { StatisticsPeriod } from '../api/statistics';
 import { dayStatus, drinkTypes, shiftedMonth, triggers } from '../calendar/rules';
 import { ScreenState } from '../components/ui/ScreenState';
-import { theme } from '../constants/theme';
+import { createThemedStyles } from '../constants/visualTheme';
 import { calendarMonth } from './calendar';
-import { styles } from './styles';
+import { useSupportStyles } from './styles';
 import { useMenteeData } from './useMenteeData';
 
 const weekdays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
@@ -18,6 +19,8 @@ const periods: { value: StatisticsPeriod; label: string }[] = [
 ];
 
 export default function MenteeScreen() {
+  const styles = useSupportStyles();
+  const local = useLocalStyles();
   const params = useLocalSearchParams<{ relationship_id?: string | string[] }>();
   const raw = params.relationship_id;
   const candidate = typeof raw === 'string' && /^[1-9]\d*$/.test(raw) ? Number(raw) : NaN;
@@ -119,7 +122,7 @@ export default function MenteeScreen() {
   </ScrollView>;
 }
 
-const local = StyleSheet.create({
+const useLocalStyles = createThemedStyles(theme => StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   cell: { width: '14.2857%', padding: 2, alignItems: 'center', justifyContent: 'center', minHeight: 35 },
   day: { alignSelf: 'stretch', minHeight: 44, borderWidth: 2, borderColor: 'transparent', borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
@@ -130,4 +133,4 @@ const local = StyleSheet.create({
   monthButton: { width: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   metrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   metric: { flexGrow: 1, flexBasis: '45%', minWidth: 130 },
-});
+}));

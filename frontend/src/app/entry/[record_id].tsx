@@ -1,5 +1,6 @@
+// Згенеровано Codex за даними Марії.
 import { LinearGradient } from 'expo-linear-gradient';
-import { theme } from '../../constants/theme';
+import { useVisualTheme } from '../../constants/visualTheme';
 import { ScreenScrollView as ScrollView } from '../../components/visual/ScreenScrollView';
 import { GlassCard } from '../../components/visual/GlassCard';
 import { useProfile } from '../../profile/ProfileProvider';
@@ -11,9 +12,11 @@ import { getEntry, updateEntry, type CalendarEntry, type DayStatus, type Trigger
 import { ApiError } from '../../api/client';
 import { canEdit, drinkTypes, triggers } from '../../calendar/rules';
 import { StatusFields } from '../../calendar/StatusFields';
-import { styles } from '../../calendar/styles';
+import { useCalendarStyles } from '../../calendar/styles';
 
 export default function EntryDetailsScreen() {
+  const styles = useCalendarStyles();
+  const theme = useVisualTheme();
   const {profile}=useProfile();
   const { record_id } = useLocalSearchParams<{ record_id: string }>();
   const id = Number(record_id);
