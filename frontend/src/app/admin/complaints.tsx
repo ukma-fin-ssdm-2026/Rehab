@@ -13,7 +13,7 @@ import { ScreenState } from '../../components/ui/ScreenState';
 import { theme } from '../../constants/theme';
 
 const FILTERS: { value: ComplaintFilter; label: string }[] = [
-  { value: 'pending', label: 'Нові' },
+  { value: 'pending', label: 'Відкриті' },
   { value: 'approved', label: 'Схвалені' },
   { value: 'rejected', label: 'Відхилені' },
   { value: 'all', label: 'Усі' },
@@ -23,6 +23,7 @@ export default function AdminComplaints() {
   const { signOut } = useAuth();
   const [filter, setFilter] = useState<ComplaintFilter>('pending');
   const [items, setItems] = useState<AdminComplaint[] | null>(null);
+  const [openCount, setOpenCount] = useState<number | null>(null);
   const [total, setTotal] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -33,8 +34,12 @@ export default function AdminComplaints() {
     const id = ++request.current;
     setError(null);
     try {
-      const page = await fetchComplaints(status);
+      const [page, pending] = await Promise.all([
+        fetchComplaints(status),
+        status === 'pending' ? null : fetchComplaints('pending', 0, 1),
+      ]);
       if (id !== request.current) return;
+      setOpenCount(pending?.total ?? page.total);
       setItems(page.items);
       setTotal(page.total);
     } catch (e) {
@@ -72,9 +77,7 @@ export default function AdminComplaints() {
 
   const header = (
     <View style={styles.header}>
-      <Link href="/admin/analytics" asChild>
-        <Pressable accessibilityRole="link"><Text style={styles.link}>Статистика →</Text></Pressable>
-      </Link>
+      <Text style={styles.heading}>Відкритих скарг: {openCount ?? '…'}</Text>
       <View style={styles.filters}>
         {FILTERS.map((f) => (
           <Pressable
@@ -114,6 +117,7 @@ export default function AdminComplaints() {
             <Text style={styles.party}>Скаржник: {item.reporter.nickname} · {item.reporter.email}</Text>
             <Text style={styles.party}>Ментор: {item.reported.nickname} · {item.reported.email}</Text>
             <Text style={styles.reason} numberOfLines={3}>{item.reason}</Text>
+            <Text style={styles.link}>{item.status === 'pending' ? 'Розглянути скаргу →' : 'Переглянути рішення →'}</Text>
           </Pressable>
         </Link>
       )}
@@ -131,6 +135,7 @@ export default function AdminComplaints() {
 
 const styles = StyleSheet.create({
   list: { padding: 16, gap: 12, backgroundColor: theme.colors.background, flexGrow: 1 },
+  heading: { color: theme.colors.text, fontSize: 22, fontWeight: '600' },
   header: { gap: 12 },
   link: { color: theme.colors.highlight, fontWeight: '500', fontSize: 16 },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
