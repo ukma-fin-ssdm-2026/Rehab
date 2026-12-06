@@ -45,9 +45,9 @@ export type TriggerDistribution = {
 
 export const COMPLAINT_PAGE = 30;
 
-export const fetchComplaints = (status: ComplaintFilter, offset = 0) =>
+export const fetchComplaints = (status: ComplaintFilter, offset = 0, limit = COMPLAINT_PAGE) =>
   apiRequest<AdminComplaintList>(
-    `/admin/complaints?status=${status}&limit=${COMPLAINT_PAGE}&offset=${offset}`,
+    `/admin/complaints?status=${status}&limit=${limit}&offset=${offset}`,
   );
 
 export const fetchComplaint = (complaintId: number) =>
