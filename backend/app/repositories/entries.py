@@ -8,7 +8,7 @@ import datetime as dt
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
-from backend.app.core.clock import today_local, utc_now
+from backend.app.core.clock import BUSINESS_TIMEZONE, today_local, utc_now
 from backend.app.db.models.entry import DayRecord
 from backend.app.db.models.mentorship import Mentorship
 from backend.app.models import DayStatus, EntryCreate, EntryOut, EntryUpdate
@@ -21,11 +21,24 @@ class EntryNotFound(LookupError):
 
 
 class EntryEditWindowExpired(ValueError):
-    """More than 48 hours passed since the original creation timestamp."""
+    """More than 48 hours passed since the selected calendar date."""
+
+
+class EntryWindowExpired(ValueError):
+    """A new entry was submitted more than 48 hours after its calendar date."""
 
 
 class EntryDateOutOfRange(ValueError):
     """Date is outside the account's tracking interval."""
+
+
+def entry_window_open(entry_date: dt.date, now: dt.datetime) -> bool:
+    """Allow writes through 48 elapsed hours after midnight in Kyiv on entry_date."""
+    local_midnight = dt.datetime.combine(
+        entry_date, dt.time.min, tzinfo=BUSINESS_TIMEZONE
+    )
+    deadline = local_midnight.astimezone(dt.timezone.utc) + EDIT_WINDOW
+    return now <= deadline
 
 
 def lock_calendar_owner(db: Session, user_id: int) -> dt.date:
@@ -56,6 +69,8 @@ def create_entry(db: Session, user_id: int, body: EntryCreate) -> EntryOut:
     start = lock_calendar_owner(db, user_id)
     if not start <= body.date <= today_local():
         raise EntryDateOutOfRange("Date must be within the tracking interval")
+    if not entry_window_open(body.date, utc_now()):
+        raise EntryWindowExpired("The 48-hour entry window has expired")
     record = DayRecord(
         user_id=user_id,
         date=body.date,
@@ -93,7 +108,7 @@ def update_entry(
     lock_calendar_owner(db, user_id)
     record = _own_record(db, user_id, record_id, lock=True)
     now = utc_now()
-    if now - record.created_at > EDIT_WINDOW:
+    if not entry_window_open(record.date, now):
         raise EntryEditWindowExpired("The 48-hour edit window has expired")
     record.status = body.status.value
     record.trigger_category = (

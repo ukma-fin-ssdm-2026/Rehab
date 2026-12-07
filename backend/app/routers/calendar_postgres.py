@@ -73,6 +73,13 @@ def _write(
         raise api_error(
             422, "DATE_OUTSIDE_TRACKING", "Дата поза періодом відстеження"
         ) from error
+    except entries.EntryWindowExpired as error:
+        db.rollback()
+        raise api_error(
+            403,
+            "ENTRY_WINDOW_EXPIRED",
+            "Запис можна створити лише протягом 48 годин від обраної дати",
+        ) from error
     except entries.EntryEditWindowExpired as error:
         db.rollback()
         raise api_error(
@@ -100,6 +107,7 @@ def _write(
     summary="Створити відмітку дня",
     responses={
         **RESPONSES,
+        403: {"model": ErrorResponse},
         409: {"model": ErrorResponse},
         503: {"model": ErrorResponse},
     },

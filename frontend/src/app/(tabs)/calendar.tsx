@@ -10,7 +10,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '../../components/ui/TapPressable';
 import { getMyAccount } from '../../api/auth';
 import { listEntries, type CalendarEntry } from '../../api/calendar';
-import { dayStatus, kyivDate, shiftedMonth, triggers } from '../../calendar/rules';
+import { canEdit, dayStatus, kyivDate, shiftedMonth, triggers } from '../../calendar/rules';
 import { createThemedStyles, useVisualTheme } from '../../constants/visualTheme';
 
 const weekdays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
@@ -81,7 +81,8 @@ export default function CalendarScreen() {
   const entryByDate = new Map(entries.map(entry => [entry.date, entry]));
   const selectedEntry = entryByDate.get(selectedDate);
   const available = !loading && !error && trackingStart !== null;
-  const mayCreate = available && selectedDate >= trackingStart! && selectedDate <= today;
+  const mayCreate = available && selectedDate >= trackingStart! && selectedDate <= today
+    && canEdit(selectedDate);
   function getDayStatus(date: string) {
     return available ? dayStatus(date, entryByDate.get(date), trackingStart, today) : 'empty';
   }

@@ -41,7 +41,8 @@ test('creation accepts only relapse and keeps a comment only for other', () => {
   const { entryPayload, showTriggerComment } = load('calendar/rules.ts');
   const draft = { date: '2026-10-29', status: 'relapse', trigger_category: 'other',
     drinks: [], comment: ' note ' };
-  const payload = value => plain(entryPayload(value, '2026-10-01', '2026-10-29'));
+  const deadline = Date.parse('2026-10-30T21:00:00Z');
+  const payload = value => plain(entryPayload(value, '2026-10-01', '2026-10-29', deadline));
   assert.deepEqual(payload(draft),
     { date: draft.date, status: 'relapse', trigger_category: 'other', drinks: [], comment: 'note' });
   for (const trigger_category of [null, 'stress', 'holiday', 'social']) {
@@ -57,21 +58,39 @@ test('creation accepts only relapse and keeps a comment only for other', () => {
 test('form rejects impossible, future and pre-tracking dates, invalid volumes and long comments', () => {
   const { entryPayload } = load('calendar/rules.ts');
   const draft = { date: '2026-10-29', status: 'relapse', trigger_category: null, drinks: [], comment: '' };
+  const deadline = Date.parse('2026-10-30T21:00:00Z');
   for (const date of ['2026-02-30', '2026-10-30', '2026-09-30', 'wrong']) {
-    assert.throws(() => entryPayload({ ...draft, date }, '2026-10-01', '2026-10-29'));
+    assert.throws(() => entryPayload({ ...draft, date }, '2026-10-01', '2026-10-29', deadline));
   }
   for (const volume of ['', '0', '-1', '1.5', '1e3', 'abc']) {
-    assert.throws(() => entryPayload({ ...draft, drinks: [{ type: 'beer', volume }] }, '2026-10-01', '2026-10-29'));
+    assert.throws(() => entryPayload({ ...draft, drinks: [{ type: 'beer', volume }] }, '2026-10-01', '2026-10-29', deadline));
   }
-  assert.throws(() => entryPayload({ ...draft, trigger_category: 'other', comment: 'x'.repeat(2001) }, '2026-10-01', '2026-10-29'));
+  assert.throws(() => entryPayload({ ...draft, trigger_category: 'other', comment: 'x'.repeat(2001) }, '2026-10-01', '2026-10-29', deadline));
 });
 
 test('48 hours is inclusive and a second later editing is forbidden', () => {
   const { canEdit } = load('calendar/rules.ts');
-  const created = '2026-10-27T12:00:00Z';
-  assert.equal(canEdit(created, Date.parse('2026-10-29T12:00:00Z')), true);
-  assert.equal(canEdit(created, Date.parse('2026-10-29T12:00:01Z')), false);
+  const entryDate = '2026-10-27';
+  assert.equal(canEdit(entryDate, Date.parse('2026-10-28T22:00:00Z')), true);
+  assert.equal(canEdit(entryDate, Date.parse('2026-10-28T22:00:01Z')), false);
   assert.equal(canEdit('invalid', Date.now()), false);
+});
+
+test('creation rejects entries after 48 hours from the selected Kyiv date', () => {
+  const { entryPayload } = load('calendar/rules.ts');
+  const draft = { date: '2026-10-27', status: 'relapse', trigger_category: null,
+    drinks: [], comment: '' };
+  const deadline = Date.parse('2026-10-28T22:00:00Z');
+  assert.doesNotThrow(() => entryPayload(draft, '2026-10-01', '2026-10-29', deadline));
+  assert.throws(() => entryPayload(draft, '2026-10-01', '2026-10-29', deadline + 1000));
+});
+
+test('48-hour date window uses elapsed time across Kyiv daylight-saving changes', () => {
+  const { canEdit } = load('calendar/rules.ts');
+  assert.equal(canEdit('2026-03-28', Date.parse('2026-03-29T22:00:00Z')), true);
+  assert.equal(canEdit('2026-03-28', Date.parse('2026-03-29T22:00:01Z')), false);
+  assert.equal(canEdit('2026-10-24', Date.parse('2026-10-25T21:00:00Z')), true);
+  assert.equal(canEdit('2026-10-24', Date.parse('2026-10-25T21:00:01Z')), false);
 });
 
 test('dates use Kyiv and missing records are calculated only inside tracking range', () => {

@@ -8,7 +8,7 @@
 | **US-004** | FR | Розгляд скарг щодо менторства | FR-010 | SEC-001 | Test-13: схвалення завершує пару<br>Лаб 7: №16, №26<br>Черга, рішення, повторне відкриття: `tests/ui/admin_review.py` і `tests/test_complaints.py` |
 | **US-005** | FR | Порівняння серії з абсолютним рекордом | FR-006 | PERF-001 | Test-07: Перевищення рекорду автоматично оновлює значення<br>Лаб 7: №9, №10 |
 | **US-006** | FR | Аналітика категорій тригерів для адміна | FR-007 | SEC-001 | Test-08: Агреговані кількості й частки<br>Лаб 7: №11, №22, №23 |
-| **US-007** | FR | Редагування запису протягом 48 годин | FR-008 | SEC-001 | Test-09: Успішна зміна через 47 год<br>Test-10: HTTP 403 при редагуванні після 48 годин<br>Лаб 7: №12, №13, №24, №25 |
+| **US-007** | FR | Створення й редагування запису протягом 48 годин від дати | FR-008 | SEC-001 | Test-09: Зміна до межі 48 годин<br>Test-10: HTTP 403 після межі<br>Лаб 7: №12, №13, №24, №25 |
 | **US-008** | FR | Менторство за постійним кодом | FR-009 | SEC-001 | Test-11: Код створює активний зв’язок<br>Test-12: Завершена пара не приєднується повторно<br>Лаб 7: №14, №15, №31 |
 | **US-009** | FR | Реєстрація та вхід | FR-012 | SEC-002 | №33, №34 |
 | **US-010** | FR | Приватна JWT-сесія | FR-011, FR-013 | SEC-001 | №17, №35 |
@@ -80,7 +80,7 @@
 | FR-005 | Реалізовано; онлайн-приймання окремо | services/statistics.py; routers/goals.py | `tests/test_goal_progress.py::test_five_milestone_boundaries_and_historical_badges` |
 | FR-006 | Реалізовано; онлайн-приймання окремо | services/progress_sync.py; services/statistics.py | `tests/test_progress_sync.py::test_recompute_progress_updates_best_streak_from_calendar` |
 | FR-007 | Реалізовано; онлайн-приймання окремо | routers/admin.py; services/statistics.py | `tests/test_admin.py::test_distribution_is_30_days_with_correct_shares_and_no_personal_data` |
-| FR-008 | Реалізовано; онлайн-приймання окремо | routers/calendar_postgres.py; repositories/entries.py | `tests/test_postgres_entries.py::test_exact_edit_window_and_original_creation_time` |
+| FR-008 | Реалізовано; онлайн-приймання окремо | routers/calendar_postgres.py; repositories/entries.py | `tests/test_entry_window_rules.py::test_entry_window_includes_exactly_48_elapsed_hours_across_dst` |
 | FR-009 | Реалізовано; онлайн-приймання окремо | routers/mentorship.py; services/mentorship.py | `tests/test_mentorship_api.py::test_private_code_and_normalized_idempotent_join` |
 | FR-010 | Реалізовано; онлайн-приймання окремо | frontend/src/app/admin; routers/admin.py; services/complaints.py; services/mentorship.py | `tests/test_system_integration.py::test_full_relapse_support_complaint_flow`; `tests/test_complaints.py` (порядок черги, рішення, повторне відкриття, конфлікти); `tests/ui/admin_review.py` (вебсценарій із тестовим API) |
 | FR-011 | Реалізовано; онлайн-приймання окремо | security.py; routers/auth.py; repositories/users.py | `tests/test_auth_postgres.py::test_logout_revokes_other_tokens_but_not_other_accounts` |

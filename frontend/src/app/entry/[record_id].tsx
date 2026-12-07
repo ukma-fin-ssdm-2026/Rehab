@@ -53,7 +53,7 @@ export default function EntryDetailsScreen() {
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
-  const editable = !!entry && !expired && canEdit(entry.created_at, now);
+  const editable = !!entry && !expired && canEdit(entry.date, now);
 
   async function save() {
     if (!entry || savingRef.current || !editable) return;
@@ -108,8 +108,8 @@ export default function EntryDetailsScreen() {
         style={[styles.button, !editable && styles.buttonDisabled]}>
         <Text style={styles.buttonText}>Редагувати запис</Text>
       </Pressable>}
-      <Text style={styles.hint}>{editable ? 'Редагування доступне протягом 48 годин від створення запису.'
-        : 'Час на редагування минув: дозволено лише протягом 48 годин від створення.'}</Text>
+      <Text style={styles.hint}>{editable ? 'Редагування доступне протягом 48 годин від обраної дати.'
+        : 'Час на редагування минув: дозволено лише протягом 48 годин від обраної дати.'}</Text>
     </>}
   </ScrollView>;
 }

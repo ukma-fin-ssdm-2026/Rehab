@@ -68,7 +68,7 @@ export default function AddEntryScreen() {
         <Text style={styles.label}>Дата</Text>
         <TextInput accessibilityLabel="Дата запису" value={date} onChangeText={setDate} editable={!saving}
           placeholder="РРРР-ММ-ДД" style={styles.input} maxLength={10} autoCapitalize="none" />
-        <Text style={styles.hint}>Від {account.tracking_start_date} до {account.current_date} включно.</Text>
+        <Text style={styles.hint}>Від {account.tracking_start_date} до {account.current_date} включно, але не пізніше 48 годин від обраної дати.</Text>
       </GlassCard>
       <StatusFields mode="create" status={status} trigger={trigger} disabled={saving}
         onStatus={value => { setStatus(value); if (value !== 'relapse') setComment(''); }}
