@@ -1,6 +1,6 @@
 @startuml
 !pragma layout smetana
-title Rehab: PostgreSQL schema through 0004_complaint_history
+title Rehab: PostgreSQL schema through 0005_winter_style
 hide circle
 skinparam linetype ortho
 skinparam dpi 110
@@ -10,7 +10,7 @@ entity users {
   email : unique
   mentor_code : unique, 12 random chars
   email_reminders_enabled : false
-  message_style : formal/humorous/zen/strict
+  message_style : formal/humorous/zen/strict/winter
   password_hash, token_version
   tracking_start_date, best_streak
 }

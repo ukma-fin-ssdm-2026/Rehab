@@ -5,6 +5,9 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from backend.app.errors import api_error
+# AI-GENERATED START
+from backend.app.models import ErrorResponse
+# AI-GENERATED END
 from backend.app.security import _db_session
 
 router = APIRouter(tags=["Health"])
@@ -16,7 +19,12 @@ def health() -> dict:
     return {"status": "ok"}
 
 
-@router.get("/ready")
+# AI-GENERATED START
+@router.get(
+    "/ready",
+    responses={503: {"model": ErrorResponse, "description": "База даних недоступна"}},
+)
+# AI-GENERATED END
 def ready(db=Depends(_db_session)) -> dict:
     try:
         db.execute(text("SELECT 1"))

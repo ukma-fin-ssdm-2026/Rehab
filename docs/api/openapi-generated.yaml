@@ -864,6 +864,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
           description: Not Found
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
         '409':
           content:
             application/json:
@@ -1149,6 +1155,12 @@ paths:
                 additionalProperties: true
                 type: object
                 title: Response Ready Ready Get
+        '503':
+          description: База даних недоступна
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /health/dependencies:
     get:
       tags:
@@ -2012,8 +2024,8 @@ components:
           type: string
           format: date-time
           title: Created At
-          description: Час створення запису (UTC). Від нього рахується вікно редагування
-            48 год (FR-008).
+          description: Час створення запису (UTC). Вікно створення й редагування 48
+            год рахується від початку цієї київської дати (FR-008).
       type: object
       required:
       - record_id
