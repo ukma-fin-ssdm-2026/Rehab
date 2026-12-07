@@ -142,8 +142,9 @@ def run_checks(root, output, repeats=5):
     sha = subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=root, text=True
     ).strip()
+    # Згенеровано Codex за даними Марії.
     files = sorted(str(path.relative_to(root / "frontend"))
-                   for path in (root / "frontend" / "tests").glob("*.test.cjs"))
+                   for path in (root / "frontend" / "tests").rglob("*.test.cjs"))
     if not files:
         raise ValueError("No frontend test files found")
     backend = repeat_suite(

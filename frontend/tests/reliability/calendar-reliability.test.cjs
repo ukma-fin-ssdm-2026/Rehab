@@ -13,7 +13,7 @@ class ApiError extends Error {
 }
 
 function loadCalendar(response) {
-  const file = path.join(__dirname, '../src/api/calendar.ts');
+  const file = path.join(__dirname, '../../src/api/calendar.ts');
   const module = { exports: {} };
   const warnings = [];
   const code = ts.transpileModule(fs.readFileSync(file, 'utf8'), {

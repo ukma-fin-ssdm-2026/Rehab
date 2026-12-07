@@ -1,5 +1,9 @@
 {
   "fast": [
+    "tests/reliability/test_avatar_r5.py",
+    "tests/reliability/test_email_reminders_r6.py",
+    "tests/reliability/test_health_dependencies.py",
+    "tests/reliability/test_jobs_r7.py",
     "tests/test_auth_schema_boundaries.py",
     "tests/test_auth_schema_contract.py",
     "tests/test_drink_summary.py",
