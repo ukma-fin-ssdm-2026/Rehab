@@ -131,6 +131,7 @@ def _entries(counts, today):
                     date=today - dt.timedelta(days=1),
                     status=DayStatus.relapse,
                     trigger_category=category,
+                    comment="Приватне пояснення" if category == TriggerCategory.other else None,
                     created_at=dt.datetime(2026, 1, 1, tzinfo=dt.timezone.utc),
                 )
             )
@@ -158,9 +159,10 @@ def test_distribution_is_30_days_with_correct_shares_and_no_personal_data(
         monkeypatch,
         _entries(
             {
-                TriggerCategory.stress: 6,
+                TriggerCategory.stress: 5,
                 TriggerCategory.holiday: 3,
                 TriggerCategory.social: 1,
+                TriggerCategory.other: 1,
             },
             today,
         ),
@@ -179,9 +181,11 @@ def test_distribution_is_30_days_with_correct_shares_and_no_personal_data(
     )
     shares = {c["category"]: c["percentage"] for c in body["categories"]}
     assert body["total"] == 10
-    assert shares == {"stress": 60.0, "holiday": 30.0, "social": 10.0, "other": 0.0}
+    assert shares == {"stress": 50.0, "holiday": 30.0, "social": 10.0, "other": 10.0}
     assert set(body) == {"period_start", "period_end", "total", "categories"}
     assert "user_id" not in response.text and "comment" not in response.text
+    assert all(set(row) == {"category", "count", "percentage"} for row in body["categories"])
+    assert "Приватне пояснення" not in response.text
 
 
 def test_distribution_with_no_data_has_zero_total_and_zero_percentages(

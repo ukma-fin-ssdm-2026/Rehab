@@ -18,7 +18,7 @@ def test_create_entry_with_one_drink(calendar_regression_data):
         json={
             "date": str(today_local() - dt.timedelta(days=2)),
             "status": "relapse",
-            "trigger_category": None,
+            "trigger_category": "other",
             "drinks": [{"type": "beer", "volume_ml": 330}],
             "comment": "Один напій",
         },
@@ -42,7 +42,7 @@ def test_create_entry_with_multiple_drinks(calendar_regression_data):
         json={
             "date": str(today_local() - dt.timedelta(days=2)),
             "status": "relapse",
-            "trigger_category": "social",
+            "trigger_category": "other",
             "drinks": [
                 {"type": "beer", "volume_ml": 330},
                 {"type": "wine", "volume_ml": 150},
@@ -73,6 +73,7 @@ def test_created_drinks_are_returned_by_get(calendar_regression_data):
         json={
             "date": entry_date,
             "status": "relapse",
+            "trigger_category": "other",
             "drinks": [
                 {"type": "cocktail", "volume_ml": 200},
                 {"type": "other", "volume_ml": 50},
@@ -107,7 +108,7 @@ def test_old_entry_format_still_works(calendar_regression_data):
         headers=data.headers,
         json={
             "date": str(today_local() - dt.timedelta(days=2)),
-            "status": "sober",
+            "status": "relapse",
             "trigger_category": None,
         },
     )
@@ -234,3 +235,47 @@ def test_patch_to_sober_clears_drinks(calendar_regression_data):
     assert updated.status_code == 200
     assert updated.json()["status"] == "sober"
     assert updated.json()["drinks"] == []
+
+
+@pytest.mark.parametrize("trigger", [None, "stress", "holiday", "social"])
+def test_comment_not_accepted_for_other_categories(calendar_regression_data, trigger):
+    data = calendar_regression_data
+    payload = {
+        "date": str(today_local() - dt.timedelta(days=2)),
+        "status": "relapse",
+        "trigger_category": trigger,
+        "comment": "Приватне пояснення",
+    }
+    assert data.client.post(URL, headers=data.headers, json=payload).status_code == 422
+    payload.pop("comment")
+    response = data.client.post(URL, headers=data.headers, json=payload)
+    assert response.status_code == 201
+    assert response.json()["comment"] is None
+
+
+@pytest.mark.parametrize(
+    "status,trigger", [("sober", None), ("relapse", "stress")]
+)
+def test_comment_is_cleared_after_status_or_trigger_change(
+    calendar_regression_data, status, trigger
+):
+    data = calendar_regression_data
+    response = data.client.post(
+        URL,
+        headers=data.headers,
+        json={
+            "date": str(today_local() - dt.timedelta(days=2)),
+            "status": "relapse",
+            "trigger_category": "other",
+            "comment": "Приватне пояснення",
+        },
+    )
+    assert response.status_code == 201
+    assert response.json()["comment"] == "Приватне пояснення"
+    url = f"{URL}/{response.json()['record_id']}"
+    updated = data.client.patch(
+        url, headers=data.headers, json={"status": status, "trigger_category": trigger}
+    )
+    assert updated.status_code == 200
+    assert updated.json()["comment"] is None
+    assert data.client.get(url, headers=data.headers).json()["comment"] is None
