@@ -75,13 +75,22 @@ entity complaints {
   status, reviewed_at, reviewed_by
   unique pending reporter/reported pair
 }
+entity complaint_events {
+  * id : integer PK
+  --
+  complaint_id : FK
+  admin_id : FK
+  action, at
+  comment : nullable string(500)
+}
 entity email_reminder_deliveries {
   * delivery_id : integer PK
   --
-  notification_id : unique FK
+  notification_id : nullable unique FK
   recipient_id : FK
   business_date, status, attempts
   claimed_at, sent_at, provider_message_id
+  unique recipient_id/business_date
 }
 users ||--o{ day_records
 users ||--o{ goals : legacy
@@ -94,7 +103,10 @@ mentorships ||--o{ complaints
 notifications ||--o| support_comments : relapse event
 support_comments |o--o{ notifications : support delivery
 support_comments |o--o{ complaints : optional evidence
-notifications ||--o| email_reminder_deliveries
+complaints ||--o{ complaint_events
+users ||--o{ complaint_events : admin
+users ||--o{ email_reminder_deliveries : recipient
+notifications |o--o| email_reminder_deliveries
 note bottom
 Main relations shown. All FK columns and constraints are in migration/ORM.
 Ending a relationship retains history; no historical notifications are sent by migration.

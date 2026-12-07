@@ -24,7 +24,8 @@
 | notifications | Власний адресат; daily_reminder/relapse/support_comment; унікальний event_key для адресата; business_date, created_at/read_at; nullable FK на зв'язок/запис/коментар |
 | support_comments | Один коментар на relapse_notification_id, зв'язок/автор/отримувач; непорожній текст до 2000 символів |
 | complaints | reporter/reported, зв'язок, причина, optional коментар і snapshot; pending/approved/rejected; одна pending-скарга на пару |
-| email_reminder_deliveries | Одне завдання на notification_id; дата, спроби, pending/sending/sent/skipped/failed/unknown; без Gmail-секретів |
+| complaint_events | Кілька подій на скаргу. Кожна містить адміністратора, дію (approved/rejected/pending), час і необов’язковий коментар до 500 символів. Міграція `0004` додає до історії наявні рішення. |
+| email_reminder_deliveries | Одна доставка на отримувача за київську дату. `notification_id` необов’язковий. Дата, спроби та стани pending/sending/sent/skipped/failed/unknown. Gmail-секрети тут не зберігаються. |
 
 ## Кардинальність і доступ
 
@@ -66,3 +67,5 @@ day_records.drinks — JSONB-масив, не окрема таблиця Drink.
 ## Використання ШІ — оновлення документації
 
 Codex (OpenAI) використано для звірки архітектурних описів, модулів і обмежень із кодом. Агент прочитав відповідні файли й зауваження викладача, звірив локальні посилання та узгодженість requirements/test-plan/RTM; результати запусків зазначаються окремо з датою. Історичні результати не видаються за нові, людський взаємний огляд та ручне онлайн-приймання цим записом не підтверджуються. Команда переглядає зміни в PR перед злиттям. Джерела правил: [критерії курсу](https://ssdm-2026.cs-courses.org/midterm-evaluation.html), [політика ШІ](https://ssdm-2026.cs-courses.org/ai-policy.html).
+
+**Уточнення для цієї редакції.** Codex (GPT-6.2) допоміг зіставити таблиці історії та поштових доставок із SQLAlchemy, міграціями `0003` і `0004` та ER-діаграмою.

@@ -13,7 +13,7 @@
 | FR-007 | Routes / Services / DB: routers/admin.py; services/statistics.py | Агрегати 30 київських дат без персональних полів | `tests/test_admin.py::test_distribution_is_30_days_with_correct_shares_and_no_personal_data` |
 | FR-008 | Routes / Services / DB: routers/calendar_postgres.py; repositories/entries.py | 48 годин включно, лише власник, created_at незмінний | `tests/test_postgres_entries.py::test_exact_edit_window_and_original_creation_time` |
 | FR-009 | Routes / Services / DB: routers/mentorship.py; services/mentorship.py | Код, активна пара, остаточне завершення | `tests/test_mentorship_api.py::test_private_code_and_normalized_idempotent_join` |
-| FR-010 | Routes / Services / DB: routers/admin.py; services/complaints.py; services/mentorship.py | Рішення за скаргою закриває конкретну пару | `tests/test_system_integration.py::test_full_relapse_support_complaint_flow` |
+| FR-010 | Frontend / Routes / Services / DB: frontend/src/app/admin; routers/admin.py; services/complaints.py; services/mentorship.py; complaint_events | Черга й деталі скарг, історія рішень, повторне відкриття. Схвалення завершує зв’язок менторства. | `tests/test_complaints.py`; `tests/ui/admin_review.py`; `tests/test_system_integration.py::test_full_relapse_support_complaint_flow` |
 | FR-011 | Routes / Services / DB: security.py; routers/auth.py; repositories/users.py | Підпис/строк JWT і token_version із БД | `tests/test_auth_postgres.py::test_logout_revokes_other_tokens_but_not_other_accounts` |
 | PERF-001 | Web / Routes / DB | Вимірювання поточного API з реальними JWT | Окремий навантажувальний прогін, ще потрібен |
 | SEC-001 | Routes / Services: security.py, services/mentorship.py | Роль + право на ресурс | test_security_dependency.py; test_mentorship_api.py |
@@ -33,3 +33,5 @@ Web реалізує всі користувацькі сценарії й ад�
 ## Використання ШІ — оновлення документації
 
 Codex (OpenAI) використано для звірки архітектурних описів, модулів і обмежень із кодом. Агент прочитав відповідні файли й зауваження викладача, звірив локальні посилання та узгодженість requirements/test-plan/RTM; результати запусків зазначаються окремо з датою. Історичні результати не видаються за нові, людський взаємний огляд та ручне онлайн-приймання цим записом не підтверджуються. Команда переглядає зміни в PR перед злиттям. Джерела правил: [критерії курсу](https://ssdm-2026.cs-courses.org/midterm-evaluation.html), [політика ШІ](https://ssdm-2026.cs-courses.org/ai-policy.html).
+
+**Уточнення для цієї редакції.** Codex (GPT-6.2) допоміг простежити FR-010 від екранів через маршрут і сервіс до таблиці історії та тестів.
