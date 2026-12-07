@@ -15,9 +15,9 @@ function load(relative, imports = {}) {
   return module.exports;
 }
 const catalog = require('../src/messages/catalog-data.json');
-test('all four styles retain context as plain text for every key', () => {
-  const {messageText} = load('messages/catalog.ts', {'./catalog-data.json':catalog,'./catalog-variants.json':require('../src/messages/catalog-variants.json')});
-  for (const key of Object.keys(catalog)) for (const style of ['formal','humorous','zen','strict']) {
+test('all styles retain context as plain text for every key', () => {
+  const {messageText, MESSAGE_STYLES} = load('messages/catalog.ts', {'./catalog-data.json':catalog,'./catalog-variants.json':require('../src/messages/catalog-variants.json')});
+  for (const key of Object.keys(catalog)) for (const style of MESSAGE_STYLES) {
     const value=messageText(key,style,{nickname:'<img src=x>',date:'2026-10-30'});
     assert.ok(value.title && value.body);
     if(key==='relapse') assert.ok(value.body.includes('<img src=x>'));

@@ -1,4 +1,4 @@
-export type MessageStyle = 'formal' | 'humorous' | 'zen' | 'strict';
+export type MessageStyle = 'formal' | 'humorous' | 'zen' | 'strict' | 'winter';
 
 export interface ProfileOut {
   user_id: number;

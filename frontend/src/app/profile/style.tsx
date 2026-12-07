@@ -17,6 +17,7 @@ const choices: { key: MessageStyle; title: string; detail: string }[] = [
   { key: 'humorous', title: 'Гумористичний', detail: 'Зухвалий гумор і ненормативна лексика. Лише за твоєю згодою.' },
   { key: 'zen', title: 'Дзен', detail: 'Спокій і цитати східної філософії українською.' },
   { key: 'strict', title: 'Суворий', detail: 'Різко й вимогливо, наче сувора мама. Без мату.' },
+  { key: 'winter', title: 'Новорічний', detail: 'Засніжена ніч, теплі вогні та лагідні зимові фрази.' },
 ];
 
 export default function MessageStyleScreen() {

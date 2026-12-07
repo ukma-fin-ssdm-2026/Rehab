@@ -1,8 +1,10 @@
 import catalog from './catalog-data.json';
 import variants from './catalog-variants.json';
-export type MessageStyle = 'formal' | 'humorous' | 'zen' | 'strict';
+import type { MessageStyle } from '../profile/types';
+
+export type { MessageStyle } from '../profile/types';
 export type MessageKey = keyof typeof catalog;
-export const MESSAGE_STYLES: readonly MessageStyle[] = ['formal', 'humorous', 'zen', 'strict'];
+export const MESSAGE_STYLES: readonly MessageStyle[] = ['formal', 'humorous', 'zen', 'strict', 'winter'];
 
 /** Plain text only; never pass the result to an HTML renderer. */
 export function messageText(key: MessageKey, style: MessageStyle, context: Record<string, string> = {}, variation = 0): { title: string; body: string } {
