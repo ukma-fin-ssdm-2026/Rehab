@@ -12,7 +12,7 @@ const flakes = [
   [8, 81, 4, 0.70], [24, 90, 2, 0.44], [79, 85, 2, 0.52], [94, 94, 3, 0.74],
 ];
 
-export function WinterSnow({ height }: { height: number }) {
+export function WinterSnow({ height, subtle = false }: { height: number; subtle?: boolean }) {
   const [reduceMotion, setReduceMotion] = useState(true);
   const [fall] = useState(() => new Animated.Value(0));
 
@@ -43,7 +43,7 @@ export function WinterSnow({ height }: { height: number }) {
 
     const cycle = Animated.loop(Animated.timing(fall, {
       toValue: height,
-      duration: 20000,
+      duration: subtle ? 30000 : 20000,
       easing: Easing.linear,
       isInteraction: false,
       useNativeDriver: Platform.OS !== 'web',
@@ -53,11 +53,11 @@ export function WinterSnow({ height }: { height: number }) {
       cycle.stop();
       fall.setValue(0);
     };
-  }, [fall, height, reduceMotion]));
+  }, [fall, height, reduceMotion, subtle]));
 
   return (
     <Animated.View pointerEvents="none" testID="winter-snow"
-      style={[StyleSheet.absoluteFill, { transform: [{ translateY: fall }] }]}>
+      style={[StyleSheet.absoluteFill, subtle && styles.subtle, { transform: [{ translateY: fall }] }]}>
       {/* Repeating the tile above the visible one makes the loop continuous. */}
       {[-height, 0].map(top => (
         <View key={top} style={[styles.tile, { top, height }]}>
@@ -73,6 +73,7 @@ export function WinterSnow({ height }: { height: number }) {
 }
 
 const styles = StyleSheet.create({
+  subtle: { opacity: 0.58 },
   tile: { position: 'absolute', left: 0, right: 0 },
   flake: { position: 'absolute', borderRadius: 4, backgroundColor: '#FFF7EE' },
 });

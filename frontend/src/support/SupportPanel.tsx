@@ -1,6 +1,8 @@
 // Згенеровано Codex за даними Марії.
 import { ScreenScrollView as ScrollView } from '../components/visual/ScreenScrollView';
 import { GlassCard } from '../components/visual/GlassCard';
+import { WinterSticker } from '../components/visual/WinterSticker';
+import { useVisualTheme } from '../constants/visualTheme';
 import { useState } from 'react';
 import { Modal, Platform, Text, View } from 'react-native';
 import { Pressable } from '../components/ui/TapPressable';
@@ -19,6 +21,7 @@ export function SupportPanel({ messageStyle = 'formal', onReport }: {
   onReport?: (relationshipId: number) => void;
 }) {
   const styles = useSupportStyles();
+  const winter = useVisualTheme().id === 'winter';
   const messageText=useMessageText();
   const { data, loading, error, busy, reload, join, leave, loadMore } = useSupportData();
   const [code, setCode] = useState('');
@@ -36,7 +39,7 @@ export function SupportPanel({ messageStyle = 'formal', onReport }: {
     } catch { setCopyStatus('Виділіть і скопіюйте код вручну.'); }
   }
 
-  return <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+  return <ScrollView winterBackdrop contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
     <Text style={styles.eyebrow}>ТИ НЕ САМА</Text>
     <Text style={styles.title}>Підтримка</Text>
     <Text style={styles.subtitle}>Тут можна бути поруч з іншими та отримувати підтримку на своєму шляху.</Text>
@@ -57,7 +60,10 @@ export function SupportPanel({ messageStyle = 'formal', onReport }: {
       </GlassCard>
 
       <GlassCard style={styles.card}>
-        <Text style={styles.heading}>Мій ментор</Text>
+        <View style={winter && styles.mentorHeading}>
+          <Text style={[styles.heading, winter && styles.mentorHeadingText]}>Мій ментор</Text>
+          <WinterSticker name="cocoa" style={styles.mentorCocoa} />
+        </View>
         {data.mentor ? <>
           <Text style={styles.text}>@{data.mentor.mentor.nickname}</Text>
           <Text selectable style={styles.muted}>{data.mentor.mentor.email}</Text>

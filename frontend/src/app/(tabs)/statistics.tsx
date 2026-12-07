@@ -1,6 +1,7 @@
 // Згенеровано Codex за даними Марії.
 import { ScreenScrollView as ScrollView } from '../../components/visual/ScreenScrollView';
 import { GlassCard } from '../../components/visual/GlassCard';
+import { WinterSticker } from '../../components/visual/WinterSticker';
 import { useProfile } from '../../profile/ProfileProvider';
 import { useMessageText } from '../../messages/useMessageText';
 import { useState } from 'react';
@@ -33,7 +34,7 @@ export default function StatisticsScreen() {
   );
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView winterBackdrop contentContainerStyle={styles.container}>
       <Text style={styles.eyebrow}>ТВОЯ ДИНАМІКА</Text>
       <Text style={styles.title}>Статистика</Text>
       <Text style={styles.subtitle}>
@@ -95,7 +96,12 @@ export default function StatisticsScreen() {
           </GlassCard>
 
           <GlassCard style={styles.card}>
-            <Text style={styles.cardTitle}>Порівняння днів</Text>
+            <View style={theme.id === 'winter' && styles.chartHeading}>
+              <Text style={[styles.cardTitle, theme.id === 'winter' && styles.chartHeadingText]}>
+                Порівняння днів
+              </Text>
+              <WinterSticker name="stars" style={styles.chartStars} />
+            </View>
             <Text style={styles.muted}>
               Дані за період: {data.period_start} — {data.period_end}
             </Text>
@@ -242,6 +248,9 @@ const useStyles = createThemedStyles(theme => StyleSheet.create({
     padding: 19,
     gap: 14,
   },
+  chartHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+  chartHeadingText: { flexShrink: 1 },
+  chartStars: { width: 44, height: 36 },
   cardTitle: {
     fontSize: 18,
     fontWeight: '400',

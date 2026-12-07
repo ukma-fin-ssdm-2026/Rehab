@@ -1,6 +1,7 @@
 // Згенеровано Codex за даними Марії.
 import { ScreenScrollView as ScrollView } from '../../components/visual/ScreenScrollView';
 import { GlassCard } from '../../components/visual/GlassCard';
+import { WinterSticker } from '../../components/visual/WinterSticker';
 import { useProfile } from '../../profile/ProfileProvider';
 import { relapseLabel } from '../../messages/catalog';
 
@@ -94,11 +95,16 @@ export default function CalendarScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>Календар</Text>
-      <Text style={styles.subtitle}>
-        Відстежуй свій прогрес день за днем
-      </Text>
+    <ScrollView winterBackdrop contentContainerStyle={styles.container}>
+      <View style={theme.id === 'winter' && styles.winterHeader}>
+        <View style={theme.id === 'winter' && styles.winterHeaderCopy}>
+          <Text style={styles.title}>Календар</Text>
+          <Text style={styles.subtitle}>
+            Відстежуй свій прогрес день за днем
+          </Text>
+        </View>
+        <WinterSticker name="snowman" style={styles.snowman} />
+      </View>
 
       <View style={styles.monthHeader}>
         <Pressable
@@ -271,6 +277,9 @@ const useStyles = createThemedStyles(theme => StyleSheet.create({
     paddingTop: 48,
     paddingBottom: 36,
   },
+  winterHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  winterHeaderCopy: { flex: 1 },
+  snowman: { width: 70, height: 72, marginTop: -9, marginRight: 2 },
   title: {
     fontSize: 28,
     fontWeight: '500',
