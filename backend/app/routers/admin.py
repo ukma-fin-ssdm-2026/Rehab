@@ -15,7 +15,7 @@ from backend.app.models import ErrorResponse
 from backend.app.schemas.admin import TriggerDistributionOut
 from backend.app.schemas.complaints import (
     AdminComplaintList,
-    AdminComplaintOut,
+    ComplaintDetail,
     AdminOverview,
     ComplaintDecision,
     ComplaintOut,
@@ -50,6 +50,7 @@ def list_complaints(
 
     rows, total = complaints.list_complaints(db, status, limit, offset)
     return AdminComplaintList(
+        counts=complaints.status_counts(db),
         items=[complaints.to_admin_out(db, row) for row in rows],
         total=total,
         limit=limit,
@@ -59,17 +60,17 @@ def list_complaints(
 
 @router.get(
     "/complaints/{complaint_id}",
-    response_model=AdminComplaintOut,
+    response_model=ComplaintDetail,
     responses=COMPLAINT_RESPONSES,
 )
 def get_complaint(
     complaint_id: int,
     db=Depends(_db_session),
     _admin: CurrentUser = Depends(require_role("admin")),
-) -> AdminComplaintOut:
+) -> ComplaintDetail:
     from backend.app.services import complaints
 
-    return complaints.to_admin_out(db, complaints.get_complaint(db, complaint_id))
+    return complaints.detail(db, complaints.get_complaint(db, complaint_id))
 
 
 @router.patch(
@@ -90,7 +91,12 @@ def decide_complaint(
     from backend.app.services import complaints
 
     complaint = complaints.decide_complaint(
-        db, complaint_id, admin.user_id, payload.decision
+        db,
+        complaint_id,
+        admin.user_id,
+        payload.decision,
+        payload.comment,
+        payload.expected_event,
     )
     db.commit()
     return ComplaintOut.model_validate(complaint)

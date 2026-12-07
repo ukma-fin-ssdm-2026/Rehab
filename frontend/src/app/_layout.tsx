@@ -17,12 +17,15 @@ function ProtectedNavigation() {
     return <ScreenState state="error" message="Не вдалося перевірити сесію. Перевір підключення."
       onRetry={() => { void retryRestore(); }} />;
   }
+  // AI-GENERATED START
+  const adminScreen = pathname.startsWith('/admin/');
+  // AI-GENERATED END
   const isUser = !!user && user.role !== 'admin';
   return (
     <Stack screenOptions={{
       contentStyle: { backgroundColor: theme.colors.background },
       statusBarStyle: theme.id === 'humorous' ? 'dark' : undefined,
-      headerShown: !!user && !onboardingPending && showBack(pathname),
+      headerShown: !!user && !onboardingPending && !adminScreen && showBack(pathname),
       header: () => <BackButton />,
     }}>
       <Stack.Screen name="index" />

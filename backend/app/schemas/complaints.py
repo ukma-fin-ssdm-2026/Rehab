@@ -54,7 +54,23 @@ class AdminComplaintOut(ComplaintOut):
     evidence: ComplaintEvidence | None
 
 
+class ReviewEvent(BaseModel):
+    id: int
+    admin: str
+    at: datetime
+    action: ComplaintStatus
+    comment: str | None
+
+
+class ComplaintDetail(AdminComplaintOut):
+    relationship_started: datetime
+    relationship_active: bool
+    previous_complaints: int
+    history: list[ReviewEvent]
+
+
 class AdminComplaintList(BaseModel):
+    counts: dict[str, int]
     items: list[AdminComplaintOut]
     total: int = Field(..., ge=0)
     limit: int = Field(..., ge=1, le=100)
@@ -64,7 +80,9 @@ class AdminComplaintList(BaseModel):
 class ComplaintDecision(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    decision: Literal["approved", "rejected"]
+    decision: ComplaintStatus
+    comment: str | None = Field(None, max_length=500)
+    expected_event: int | None = Field(None, ge=0)
 
 
 class AdminOverview(BaseModel):

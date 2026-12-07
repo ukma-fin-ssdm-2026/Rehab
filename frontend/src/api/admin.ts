@@ -20,6 +20,7 @@ export type AdminComplaint = {
 };
 
 export type AdminComplaintList = {
+  counts: Record<ComplaintFilter, number>;
   items: AdminComplaint[];
   total: number;
   limit: number;
@@ -50,13 +51,20 @@ export const fetchComplaints = (status: ComplaintFilter, offset = 0, limit = COM
     `/admin/complaints?status=${status}&limit=${limit}&offset=${offset}`,
   );
 
-export const fetchComplaint = (complaintId: number) =>
-  apiRequest<AdminComplaint>(`/admin/complaints/${complaintId}`);
+export type ComplaintDetail = AdminComplaint & {
+  relationship_started: string;
+  relationship_active: boolean;
+  previous_complaints: number;
+  history: { id: number; admin: string; at: string; action: ComplaintStatus; comment: string | null }[];
+};
 
-export const decideComplaint = (complaintId: number, decision: 'approved' | 'rejected') =>
+export const fetchComplaint = (complaintId: number) =>
+  apiRequest<ComplaintDetail>(`/admin/complaints/${complaintId}`);
+
+export const decideComplaint = (complaintId: number, decision: ComplaintStatus, comment: string, expected_event: number) =>
   apiRequest<Omit<AdminComplaint, 'reporter' | 'reported' | 'evidence'>>(
     `/admin/complaints/${complaintId}`,
-    { method: 'PATCH', body: JSON.stringify({ decision }) },
+    { method: 'PATCH', body: JSON.stringify({ decision, comment, expected_event }) },
   );
 
 export const fetchOverview = () => apiRequest<AdminOverview>('/admin/overview');

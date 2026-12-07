@@ -1,15 +1,19 @@
 import { ScreenScrollView as ScrollView } from '../../components/visual/ScreenScrollView';
 import { GlassCard } from '../../components/visual/GlassCard';
 // AI-GENERATED START
-import { useCallback, useState } from 'react';
+import { useCallback, useContext, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import {
   fetchOverview, fetchTriggerDistribution,
   type AdminOverview, type TriggerCategory, type TriggerDistribution,
 } from '../../api/admin';
+import { reviewError } from '../../admin/labels';
+import { ReviewContext } from '../../admin/review';
 import { ScreenState } from '../../components/ui/ScreenState';
 import { theme } from '../../constants/theme';
+
+function shortDate(date: string) { return date.split('-').reverse().join('.'); }
 
 const LABELS: Record<TriggerCategory, string> = {
   stress: 'Стрес', holiday: 'Свято', social: 'Соціальний тиск', other: 'Інше',
@@ -19,6 +23,7 @@ const COLORS: Record<TriggerCategory, string> = {
 };
 
 export default function AdminAnalytics() {
+  const { setPending } = useContext(ReviewContext);
   const [data, setData] = useState<TriggerDistribution | null>(null);
   const [overview, setOverview] = useState<AdminOverview | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -28,11 +33,12 @@ export default function AdminAnalytics() {
     try {
       const [counts, chart] = await Promise.all([fetchOverview(), fetchTriggerDistribution()]);
       setOverview(counts);
+      setPending(counts.pending_complaints);
       setData(chart);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Не вдалося завантажити дані');
+      setError(reviewError(e, 'Не вдалося завантажити дані'));
     }
-  }, []);
+  }, [setPending]);
 
   useFocusEffect(useCallback(() => {
     void load();
@@ -61,13 +67,13 @@ export default function AdminAnalytics() {
           </GlassCard>
         ))}
       </View>
-      <Text style={styles.note}>Станом на {overview.current_date} (Київ). Без персональних даних.</Text>
-      <Text style={styles.total}>Усього {data.total} записів</Text>
+      <Text style={styles.note}>Станом на {shortDate(overview.current_date)} (Київ). Без персональних даних.</Text>
+      {data.total > 0 && <Text style={styles.total}>Записів із відомим тригером: {data.total}</Text>}
       {data.total === 0 ? (
-        <ScreenState state="empty" message="За останні 30 днів немає зривів із вказаною категорією." />
+        <ScreenState state="empty" message="За останні 30 днів даних про тригери немає." />
       ) : (
       <>
-      <Text style={styles.title}>Тригери зривів, {data.period_start} — {data.period_end}</Text>
+      <Text style={styles.title}>Тригери зривів, {shortDate(data.period_start)} — {shortDate(data.period_end)}</Text>
       <View style={styles.chart} accessibilityLabel="Горизонтальна діаграма тригерів за останні 30 днів">
         {data.categories.map((category) => (
           <View key={category.category} style={styles.row}>
@@ -88,7 +94,7 @@ export default function AdminAnalytics() {
 }
 
 const styles = StyleSheet.create({
-  container: { backgroundColor: theme.colors.background, alignItems: 'center', padding: 16, gap: 14 },
+  container: { width: '100%', maxWidth: 760, alignSelf: 'center', backgroundColor: theme.colors.background, alignItems: 'center', padding: 16, gap: 14 },
   link: { alignSelf: 'flex-start', color: theme.colors.highlight, fontWeight: '500', fontSize: 16 },
   counters: { alignSelf: 'stretch', flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   counter: { ...theme.effects.card,

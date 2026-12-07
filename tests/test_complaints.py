@@ -215,8 +215,8 @@ def test_approval_ends_pair_and_repeat_is_idempotent(client, db, pair, admin_use
     repeat = decide(client, admin_user, complaint_id, "approved")
     opposite = decide(client, admin_user, complaint_id, "rejected")
 
-    assert first.status_code == repeat.status_code == 200
-    assert first.json()["reviewed_at"] == repeat.json()["reviewed_at"]
+    assert first.status_code == 200
+    assert repeat.status_code == 409
     assert opposite.status_code == 409
     assert opposite.json()["code"] == "COMPLAINT_ALREADY_REVIEWED"
     db.expire_all()
@@ -269,7 +269,7 @@ def test_admin_list_shows_only_complaint_parties(client, db, pair, admin_user):
     detail = client.get(
         f"{API}/admin/complaints/{item['complaint_id']}", headers=auth(admin_user)
     )
-    assert detail.json() == item
+    assert {key: detail.json()[key] for key in item} == item
 
 
 def test_admin_list_filters_by_status(client, db, pair, admin_user):
@@ -390,6 +390,94 @@ def test_reciprocal_complaints_do_not_deadlock(db, pair, postgres_schema):
 
     assert len(set(complaint_ids)) == 2
     assert len(db.scalars(select(Complaint)).all()) == 2
+
+
+# AI-GENERATED END
+
+
+# AI-GENERATED START
+@pytest.mark.parametrize("decision", ["approved", "rejected"])
+def test_admin_reopen_history_and_conflict(client, db, pair, admin_user, decision):
+    _, mentee, relationship = pair
+    cid = submit(client, mentee, relationship).json()["complaint_id"]
+    url = f"{API}/admin/complaints/{cid}"
+
+    def patch(action, version, user=admin_user):
+        return client.patch(
+            url,
+            headers=auth(user),
+            json={
+                "decision": action,
+                "expected_event": version,
+                "comment": "Перевірено",
+            },
+        )
+
+    assert patch(decision, 0).status_code == 200
+    event = client.get(url, headers=auth(admin_user)).json()["history"][0]
+    assert event["comment"] == "Перевірено"
+    assert patch("pending", event["id"], mentee).status_code == 403
+    assert patch("pending", 0).status_code == 409
+    assert patch("pending", event["id"]).status_code == 200
+    detail = client.get(url, headers=auth(admin_user)).json()
+    assert detail["relationship_active"] == (decision == "rejected")
+    assert [e["action"] for e in detail["history"]] == [decision, "pending"]
+    assert patch("pending", event["id"]).status_code == 409
+    assert patch("rejected", detail["history"][-1]["id"]).status_code == 200
+    submit(client, mentee, relationship)
+    last = client.get(url, headers=auth(admin_user)).json()["history"][-1]["id"]
+    assert patch("pending", last).status_code == 409
+    assert len(client.get(url, headers=auth(admin_user)).json()["history"]) == 3
+
+
+# AI-GENERATED END
+
+
+# AI-GENERATED START
+def test_reopen_after_mentor_changed_keeps_decision(client, db, pair, admin_user):
+    _, mentee, relationship = pair
+    cid = submit(client, mentee, relationship).json()["complaint_id"]
+    assert decide(client, admin_user, cid, "approved").status_code == 200
+    replacement = make_user(db, "replacement")
+    db.add(
+        Mentorship(
+            mentor_id=replacement.user_id, mentee_id=mentee.user_id, status="active"
+        )
+    )
+    db.commit()
+    result = decide(client, admin_user, cid, "pending")
+    assert result.status_code == 409
+    detail = client.get(
+        f"{API}/admin/complaints/{cid}", headers=auth(admin_user)
+    ).json()
+    assert detail["status"] == "approved" and len(detail["history"]) == 1
+
+
+# AI-GENERATED END
+
+
+# AI-GENERATED START
+def test_queue_orders_pending_then_latest_decisions_across_pages(
+    client, db, admin_user
+):
+    mentor = make_user(db, "queue-mentor")
+    ids = []
+    for index in range(7):
+        mentee = make_user(db, f"queue-mentee-{index}")
+        ids.append(
+            submit(client, mentee, link(db, mentor, mentee)).json()["complaint_id"]
+        )
+    for cid, status in zip(ids[3:], ["approved", "rejected", "approved", "rejected"]):
+        assert decide(client, admin_user, cid, status).status_code == 200
+    ordered = []
+    for offset in range(0, 7, 2):
+        page = client.get(
+            f"{API}/admin/complaints?status=all&limit=2&offset={offset}",
+            headers=auth(admin_user),
+        ).json()
+        assert page["counts"] == {"pending": 3, "approved": 2, "rejected": 2, "all": 7}
+        ordered.extend(row["complaint_id"] for row in page["items"])
+    assert ordered == ids[:3] + list(reversed(ids[3:]))
 
 
 # AI-GENERATED END

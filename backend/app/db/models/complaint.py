@@ -63,3 +63,20 @@ class Complaint(Base):
     )
     reviewed_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
     reviewed_by: Mapped[int | None] = mapped_column(ForeignKey("users.user_id"))
+
+
+# AI-GENERATED START
+class ComplaintEvent(Base):
+    __tablename__ = "complaint_events"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    complaint_id: Mapped[int] = mapped_column(
+        ForeignKey("complaints.complaint_id", ondelete="CASCADE"), index=True
+    )
+    admin_id: Mapped[int] = mapped_column(ForeignKey("users.user_id"))
+    action: Mapped[str] = mapped_column(String(10))
+    comment: Mapped[str | None] = mapped_column(String(500))
+    at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True))
+
+
+# AI-GENERATED END
