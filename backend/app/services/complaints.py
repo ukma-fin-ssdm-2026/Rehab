@@ -7,12 +7,12 @@
 
 import datetime as dt
 
-from sqlalchemy import func, select
+from sqlalchemy import case, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from backend.app.core.clock import BUSINESS_TIMEZONE, utc_now
-from backend.app.db.models.complaint import Complaint
+from backend.app.db.models.complaint import Complaint, ComplaintEvent
 from backend.app.db.models.mentorship import Mentorship
 from backend.app.db.models.support_comment import SupportComment
 from backend.app.db.models.user import User
@@ -22,6 +22,8 @@ from backend.app.schemas.complaints import (
     AdminOverview,
     ComplaintCreate,
     ComplaintEvidence,
+    ComplaintDetail,
+    ReviewEvent,
     ComplaintParty,
 )
 from backend.app.services.mentorship import end_relationship_for_complaint
@@ -118,7 +120,12 @@ def get_complaint(db: Session, complaint_id: int) -> Complaint:
 
 
 def decide_complaint(
-    db: Session, complaint_id: int, admin_id: int, decision: str
+    db: Session,
+    complaint_id: int,
+    admin_id: int,
+    decision: str,
+    comment: str | None = None,
+    expected_event: int | None = None,
 ) -> Complaint:
     complaint = get_complaint(db, complaint_id)
     _lock_relationship(db, complaint.relationship_id)
@@ -128,17 +135,63 @@ def decide_complaint(
         .with_for_update()
         .execution_options(populate_existing=True)
     )
-    if complaint.status == decision:
-        return complaint
-    if complaint.status != "pending":
-        raise api_error(
-            409, "COMPLAINT_ALREADY_REVIEWED", "Скаргу вже розглянуто з іншим рішенням"
+    latest = (
+        db.scalar(
+            select(func.max(ComplaintEvent.id)).where(
+                ComplaintEvent.complaint_id == complaint_id
+            )
         )
+        or 0
+    )
+    if expected_event is not None and expected_event != latest:
+        raise api_error(
+            409, "STALE_REVIEW", "Скарга змінилася. Оновіть її перед рішенням."
+        )
+    if complaint.status == decision or (
+        decision != "pending" and complaint.status != "pending"
+    ):
+        raise api_error(
+            409,
+            "COMPLAINT_ALREADY_REVIEWED",
+            "Скарга вже має рішення або перебуває у вибраному статусі.",
+        )
+    if decision == "pending":
+        if complaint.status == "approved" and db.scalar(
+            select(Mentorship.relationship_id).where(
+                Mentorship.mentee_id == complaint.reporter_id,
+                Mentorship.relationship_id != complaint.relationship_id,
+                Mentorship.status == "active",
+            )
+        ):
+            raise api_error(
+                409,
+                "MENTOR_CHANGED",
+                "У підопічного вже є інший активний ментор. Рішення не змінено.",
+            )
+        other = db.scalar(
+            select(Complaint.complaint_id).where(
+                Complaint.reporter_id == complaint.reporter_id,
+                Complaint.reported_id == complaint.reported_id,
+                Complaint.status == "pending",
+            )
+        )
+        if other:
+            raise _already_pending()
     if decision == "approved":
         end_relationship_for_complaint(db, complaint.relationship_id, admin_id)
+    now = utc_now()
     complaint.status = decision
-    complaint.reviewed_at = utc_now()
-    complaint.reviewed_by = admin_id
+    complaint.reviewed_at = None if decision == "pending" else now
+    complaint.reviewed_by = None if decision == "pending" else admin_id
+    db.add(
+        ComplaintEvent(
+            complaint_id=complaint_id,
+            admin_id=admin_id,
+            action=decision,
+            at=now,
+            comment=(comment or "").strip() or None,
+        )
+    )
     db.flush()
     return complaint
 
@@ -151,7 +204,12 @@ def list_complaints(
         query = query.where(Complaint.status == status)
     total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
     rows = db.scalars(
-        query.order_by(Complaint.created_at.desc(), Complaint.complaint_id.desc())
+        query.order_by(
+            (Complaint.status == "pending").desc(),
+            case((Complaint.status == "pending", Complaint.created_at)).asc(),
+            Complaint.reviewed_at.desc(),
+            Complaint.complaint_id.asc(),
+        )
         .limit(limit)
         .offset(offset)
     ).all()
@@ -182,6 +240,48 @@ def to_admin_out(db: Session, complaint: Complaint) -> AdminComplaintOut:
     )
 
 
+def status_counts(db: Session) -> dict[str, int]:
+    counts = dict.fromkeys(("pending", "approved", "rejected"), 0)
+    counts.update(
+        dict(
+            db.execute(
+                select(Complaint.status, func.count()).group_by(Complaint.status)
+            ).all()
+        )
+    )
+    return {**counts, "all": sum(counts.values())}
+
+
+def detail(db: Session, complaint: Complaint) -> ComplaintDetail:
+    relationship = db.get(Mentorship, complaint.relationship_id)
+    history = db.execute(
+        select(ComplaintEvent, User.nickname)
+        .join(User, User.user_id == ComplaintEvent.admin_id)
+        .where(ComplaintEvent.complaint_id == complaint.complaint_id)
+        .order_by(ComplaintEvent.id)
+    ).all()
+    previous = db.scalar(
+        select(func.count())
+        .select_from(Complaint)
+        .where(
+            Complaint.reported_id == complaint.reported_id,
+            Complaint.created_at < complaint.created_at,
+        )
+    )
+    return ComplaintDetail(
+        **to_admin_out(db, complaint).model_dump(),
+        relationship_started=relationship.created_at,
+        relationship_active=relationship.status == "active",
+        previous_complaints=previous or 0,
+        history=[
+            ReviewEvent(
+                id=e.id, admin=name, at=e.at, action=e.action, comment=e.comment
+            )
+            for e, name in history
+        ]
+    )
+
+
 def registration_window(today: dt.date) -> tuple[dt.datetime, dt.datetime]:
     """Від початку київського дня today-29 до початку київського завтра."""
     start = dt.datetime.combine(
@@ -208,12 +308,7 @@ def admin_overview(db: Session, today: dt.date) -> AdminOverview:
         active_mentors=db.scalar(select(func.count(func.distinct(active.c.mentor_id))))
         or 0,
         active_relationships=db.scalar(select(func.count()).select_from(active)) or 0,
-        pending_complaints=db.scalar(
-            select(func.count())
-            .select_from(Complaint)
-            .where(Complaint.status == "pending")
-        )
-        or 0,
+        pending_complaints=status_counts(db)["pending"],
         current_date=today,
     )
 
