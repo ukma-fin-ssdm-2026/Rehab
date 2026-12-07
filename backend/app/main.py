@@ -111,7 +111,7 @@ app = FastAPI(
         "Дані зберігаються в PostgreSQL (Neon у публічній версії)."
     ),
     # Згенеровано Codex за даними Марії.
-    version="1.0.1",  # x-release-please-version
+    version="1.1.0",  # x-release-please-version
     openapi_tags=tags_metadata,
 )
 
