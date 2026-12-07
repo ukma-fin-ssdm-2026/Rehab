@@ -99,6 +99,8 @@ def update_entry(
     record.trigger_category = (
         body.trigger_category.value if body.trigger_category else None
     )
+    if body.status == DayStatus.sober or record.trigger_category != "other":
+        record.comment = None
     if body.status == DayStatus.sober:
         record.drinks = []
     record.updated_at = now

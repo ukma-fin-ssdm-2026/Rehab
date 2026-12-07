@@ -98,17 +98,17 @@ class EntryCreate(EntryBase):
         json_schema_extra={
             "examples": [
                 {
-                    "status": "sober",
-                    "trigger_category": None,
-                    "date": "2026-10-07",
-                },
-                {
                     "status": "relapse",
                     "trigger_category": "stress",
                     "date": "2026-10-07",
                 },
             ]
         },
+    )
+
+    status: Literal[DayStatus.relapse] = Field(
+        ...,
+        description="Новий запис створюється лише зі статусом relapse.",
     )
 
     date: dt.date = Field(
@@ -128,16 +128,15 @@ class EntryCreate(EntryBase):
     comment: str | None = Field(
         None,
         max_length=2000,
-        description="Необов'язковий коментар до запису.",
+        description="Необов'язкове пояснення тригера other.",
     )
 
     @model_validator(mode="after")
-    def drinks_only_for_relapse(self):
-        """Забороняє алкогольні напої для тверезого дня."""
-
-        if self.status == DayStatus.sober and self.drinks:
-            raise ValueError("Напої можна додавати лише для status=relapse")
-
+    def comment_only_for_other(self):
+        if self.trigger_category != TriggerCategory.other and self.comment is not None:
+            raise ValueError("Коментар дозволено лише для trigger_category=other")
+        if self.comment is not None:
+            self.comment = self.comment.strip() or None
         return self
 
     @field_validator("date")
