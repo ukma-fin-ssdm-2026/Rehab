@@ -110,7 +110,8 @@ app = FastAPI(
         "Архітектура: Layered Monolith (ADR-001), СУБД PostgreSQL (ADR-002). "
         "Дані зберігаються в PostgreSQL (Neon у публічній версії)."
     ),
-    version="1.0.1",
+    # Згенеровано Codex за даними Марії.
+    version="1.0.1",  # x-release-please-version
     openapi_tags=tags_metadata,
 )
 

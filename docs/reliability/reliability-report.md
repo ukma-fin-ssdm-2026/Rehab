@@ -1,6 +1,6 @@
 # Лабораторна №9 — командний звіт про надійність Rehab
 
-Стан коду станом на 09.11.2026. Початковий аналіз ризиків: [scavenger-hunt.md](scavenger-hunt.md). Описані сценарії є результатами аналізу та тестів, а не твердженнями про інциденти в production.
+Стан коду для Лаб 9 зафіксовано 13.11.2026 на тегу `lab09-g1-deadline-2026-11-13`. Виправлення R3 увійшло до `main` 11.11.2026 через [PR №261](https://github.com/ukma-fin-ssdm-2026/Rehab/pull/261). Початковий аналіз ризиків: [scavenger-hunt.md](scavenger-hunt.md). Описані сценарії є результатами аналізу та тестів, а не твердженнями про інциденти в production.
 
 ## 1. Сім ризиків і їхній стан
 
@@ -20,17 +20,40 @@
 
 ### R1 — запит без дедлайну
 
-**До:** `await fetch(url, options)` без спільного ліміту часу.
+**До:** заголовки й тіло відповіді очікувалися без спільного ліміту.
+
+~~~ts
+const response = await fetch(url, options);
+const text = await response.text();
+~~~
 
 **Після:** `AbortController` і `Promise.race([performRequest(...), cancelled])`; таймер на 30 секунд охоплює заголовки й тіло. Повертається `ApiError(0, "REQUEST_TIMEOUT", ...)`, таймер і listener очищуються у `finally`.
+
+~~~ts
+return await Promise.race([
+  performRequest<T>(path, { ...options, signal: controller.signal }),
+  cancelled,
+]);
+~~~
 
 **Патерн:** fail fast, timeout, guard clause. Автоматичного повтору POST немає: сервер міг виконати запис навіть після клієнтського тайм-ауту.
 
 ### R2 — пошкоджений JSON замість обробки 401
 
-**До:** `await response.json()` до перевірки `response.ok` і сповіщення про недійсну сесію.
+**До:** розбір JSON міг перервати обробку статусу.
+
+~~~ts
+const payload = await response.json();
+if (!response.ok) { /* обробка HTTP-помилки */ }
+~~~
 
 **Після:** перевірка 401 за заголовками до парсингу; `JSON.parse(text)` з вузьким перехопленням `SyntaxError`. Пошкоджене успішне тіло дає `INVALID_RESPONSE`, пошкоджене тіло HTTP-помилки — `HTTP_ERROR` із правильним статусом.
+
+~~~ts
+if (requestToken !== null && requestToken === token && response.status === 401) {
+  sessionInvalid?.();
+}
+~~~
 
 **Патерн:** fail fast, вузький catch, безпечне повідомлення без вмісту пошкодженої відповіді.
 
@@ -63,15 +86,35 @@ export async function listEntries(from: string, to: string): Promise<EntryPage> 
 
 **До:** `connect_timeout=5` обмежував лише встановлення з'єднання.
 
+~~~python
+create_engine(url, connect_args={"connect_timeout": 5})
+~~~
+
 **Після:** у `backend/app/db/session.py` під час початку транзакції виконуються `SET LOCAL statement_timeout = '10s'` і `SET LOCAL lock_timeout = '2s'`. `get_db` після відповідних `OperationalError` виконує rollback та повертає 503 `DATABASE_TIMEOUT`. Autocommit advisory lock job лишається без змін.
+
+~~~python
+connection.exec_driver_sql("SET LOCAL statement_timeout = '10s'")
+connection.exec_driver_sql("SET LOCAL lock_timeout = '2s'")
+~~~
 
 **Патерн:** fail fast, тайм-аут БД, rollback; автоматично повторювати запис не можна.
 
 ### R5 — блокування event loop під час завантаження фото
 
-**До:** синхронні `lock_user_for_update`, `db.get` та `db.commit` виконувалися в `async def put_avatar`.
+**До:** синхронні операції з БД виконувалися в `async def put_avatar`.
+
+~~~python
+lock_user_for_update(db, user.user_id)
+avatar = db.get(UserAvatar, user.user_id)
+# Підготовка запису аватара.
+db.commit()
+~~~
 
 **Після:** `await run_in_threadpool(_save_avatar, db, user.user_id, processed)` переносить синхронну транзакцію в окремий потік, повертає готовий `AvatarUploadOut` без lazy ORM-доступу.
+
+~~~python
+result = await run_in_threadpool(_save_avatar, db, user.user_id, processed)
+~~~
 
 **Патерн:** ізоляція блокувальної операції, fail fast при помилці БД; некоректний частковий результат не повертається.
 
@@ -127,8 +170,8 @@ except ImportError:
 ## 4. Перевірки
 
 - **R1/R2:** у матеріалі етапу 3 зафіксовано 103 успішні frontend-тести, typecheck і lint.
-- **R3:** `frontend/tests/calendar-reliability.test.cjs`, 6 тестів із тестовим дублером `apiRequest`: валідна сторінка, порожній місяць (граничний випадок), `items: null`, відсутній `items` / `null` / HTML замість JSON (ін'єкція збою), записи з неправильними полями, перевірка `getEntry`. На коді до виправлення 4 з 6 тестів падають; після виправлення локально 11.11.2026: `npm run test:api` — 129 passed, `npm run lint` і `npm run typecheck` без помилок. Тест у `calendar.test.cjs` оновлено: його заглушка повертала `{record_id: 8}` для списку, тепер — коректну сторінку.
-- **R4/R5:** у злитому PR №256 задокументовано 513 успішних backend-тестів та перевірки SQL-тайм-аутів і аватара.
+- **R3:** `frontend/tests/reliability/calendar-reliability.test.cjs`, 6 тестів із тестовим дублером `apiRequest`: валідна сторінка, порожній місяць (граничний випадок), `items: null`, відсутній `items` / `null` / HTML замість JSON (ін'єкція збою), записи з неправильними полями, перевірка `getEntry`. На коді до виправлення 4 з 6 тестів падають; після виправлення локально 11.11.2026: `npm run test:api` — 129 passed, `npm run lint` і `npm run typecheck` без помилок. Тест у `calendar.test.cjs` оновлено: його заглушка повертала `{record_id: 8}` для списку, тепер — коректну сторінку.
+- **R4/R5:** у злитому PR №256 задокументовано 513 успішних backend-тестів та перевірки SQL-тайм-аутів і аватара. Сценарій блокування рядка PostgreSQL, відповіді 503 і збереження попереднього аватара залишено в `tests/reliability/test_database_r4.py`.
 - **R6 (ізольовано):** `tests/reliability/test_email_reminders_r6.py` містить 8 тестів із тестовими дублерами черги, БД і sender; результати зафіксовано в етапі 3.
 - **R6 (PostgreSQL):** `tests/test_email_reminders.py` містить перевірки пакетів 3+3+1 та звільнення advisory lock між викликами job. Backend-тести з PostgreSQL успішно завершилися в GitHub Actions PR №257.
 - **R7:** `tests/reliability/test_jobs_r7.py` перевіряє успішний імпорт, відсутній основний модуль, помилку внутрішньої залежності, `ImportError` і HTTP 503 без витоку деталей. Backend CI для PR №257 успішний.
@@ -146,9 +189,15 @@ python -m pytest tests/test_email_reminders.py -v
 
 ## 5. Межі реалізації
 
-Для R3 перевірку контракту додано для читання календаря (`listEntries`, `getEntry`), а 18.11.2026 — для повідомлень (`listNotifications`, `getUnreadCount`, тести `frontend/tests/notifications-reliability.test.cjs`); інші read-екрани (цілі, профіль) так само покладаються на `payload as T`, і перевірку варто поширити на них за тим самим зразком. Для R6 бюджет у 20 секунд перевіряється між листами й не припиняє вже розпочате надсилання. Відтворення production-розкладу та реальне надсилання Gmail не входили до перевірок.
+Для R3 перевірку контракту додано для читання календаря (`listEntries`, `getEntry`), а 18.11.2026 — для повідомлень (`listNotifications`, `getUnreadCount`, тести `frontend/tests/reliability/notifications-reliability.test.cjs`); інші read-екрани (цілі, профіль) так само покладаються на `payload as T`, і перевірку варто поширити на них за тим самим зразком. Для R6 бюджет у 20 секунд перевіряється між листами й не припиняє вже розпочате надсилання. Відтворення production-розкладу та реальне надсилання Gmail не входили до перевірок.
 
 ## Бонуси
+
+### Тести надійності в CI
+
+У [прогоні CI Pipeline для PR №261](https://github.com/ukma-fin-ssdm-2026/Rehab/actions/runs/43084727877/job/130746022384#step:7:1) крок **Run tests/reliability** успішно виконав `python -m pytest tests/reliability/` в обов’язковій перевірці **Backend tests and coverage**. Застосунок використовував тестовий PostgreSQL, а відмови пошти відтворювалися тестовими дублерами.
+
+Після поділу CI в Лаб 10 серверні тести з цього каталогу виконуються за правилами fast/slow. Тести без БД проходять у PR, а сценарії з PostgreSQL — після злиття в `main`. Клієнтські сценарії з `frontend/tests/reliability/` виконуються окремим кроком **Frontend reliability tests** і зберігають результати в `frontend/reliability.xml` в артефакті CI.
 
 ### Бонус 2 — перевірка здоров'я сервісу
 

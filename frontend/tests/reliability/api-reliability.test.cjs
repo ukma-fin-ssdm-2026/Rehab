@@ -9,7 +9,7 @@ function setup(fetch) {
   const timers = new Map();
   let next = 0;
   const module = { exports: {} };
-  const file = path.join(__dirname, '../src/api/client.ts');
+  const file = path.join(__dirname, '../../src/api/client.ts');
   vm.runInNewContext(ts.transpileModule(fs.readFileSync(file, 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   }).outputText, {

@@ -1,0 +1,39 @@
+# Згенеровано Codex за даними Марії.
+name: Lab08 Automated Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: lab08-release-main
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    if: github.repository == 'ukma-fin-ssdm-2026/Rehab' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    runs-on: [self-hosted, linux]
+    steps:
+      - name: Generate release PR or publish tagged release
+        id: release
+        uses: googleapis/release-please-action@5c625bfb5d1ff62eadeeb3772007f7f66fdcf071
+        with:
+          # PAT запускає обов'язкові перевірки для релізного PR; GITHUB_TOKEN — резервний варіант.
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+      - name: Report release outcome
+        env:
+          PRS_CREATED: ${{ steps.release.outputs.prs_created }}
+          RELEASES_CREATED: ${{ steps.release.outputs.releases_created }}
+        run: |
+          echo "Release PRs created: ${PRS_CREATED}"
+          echo "Releases created: ${RELEASES_CREATED}"

@@ -36,7 +36,7 @@
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
     "export:web": "expo export --platform web",
-    "test:api": "node --test tests/*.test.cjs"
+    "test:api": "node --test \"tests/*.test.cjs\" \"tests/reliability/*.test.cjs\""
   },
   "private": true
 }

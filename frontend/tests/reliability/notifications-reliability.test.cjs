@@ -13,7 +13,7 @@ class ApiError extends Error {
 }
 
 function compile(relative) {
-  return ts.transpileModule(fs.readFileSync(path.join(__dirname, '../src', relative), 'utf8'), {
+  return ts.transpileModule(fs.readFileSync(path.join(__dirname, '../../src', relative), 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   }).outputText;
 }
