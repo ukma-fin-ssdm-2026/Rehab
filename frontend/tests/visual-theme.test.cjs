@@ -28,7 +28,7 @@ test('the formal style keeps its original palette and serves as the fallback', (
 });
 
 test('all profile style values choose distinct palettes', () => {
-  const styles = ['formal', 'zen', 'humorous', 'strict'];
+  const styles = ['formal', 'zen', 'humorous', 'strict', 'winter'];
   assert.deepEqual(styles.map(style => getVisualTheme(style).id), styles);
   for (const key of ['background', 'surface', 'primary', 'highlight', 'icon']) {
     const values = styles.map(style => getVisualTheme(style).colors[key]);
@@ -37,7 +37,7 @@ test('all profile style values choose distinct palettes', () => {
 });
 
 test('the new palettes keep text and controls legible', () => {
-  for (const style of ['zen', 'humorous', 'strict']) {
+  for (const style of ['zen', 'humorous', 'strict', 'winter']) {
     const { colors, gradients } = getVisualTheme(style);
     for (const background of [colors.background, colors.surface, colors.accent, ...gradients.card]) {
       for (const token of ['text', 'muted', 'highlight', 'danger']) {
@@ -71,7 +71,7 @@ function composite(color, background, opacity) {
 }
 
 test('the new palettes preserve button contrast during the shared press feedback', () => {
-  for (const style of ['zen', 'humorous', 'strict']) {
+  for (const style of ['zen', 'humorous', 'strict', 'winter']) {
     const { colors, gradients } = getVisualTheme(style);
     for (const surface of [colors.background, colors.surface, ...gradients.card]) {
       for (const [label, foreground, stops] of [

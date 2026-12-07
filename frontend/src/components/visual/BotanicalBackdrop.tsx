@@ -5,6 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useVisualTheme } from '../../constants/visualTheme';
 import { homeBackdropArt } from './themeArt';
+import { WinterSnow } from './WinterSnow';
 
 /** Decorative local assets, excluded from input and accessibility. */
 export function BotanicalBackdrop({ emphasized = false }: { emphasized?: boolean } = {}) {
@@ -28,6 +29,7 @@ export function BotanicalBackdrop({ emphasized = false }: { emphasized?: boolean
           <Image source={art} accessible={false} resizeMode="stretch" style={styles.image} />
           <LinearGradient colors={[`${theme.colors.background}00`, `${theme.colors.background}19`, theme.colors.background]}
             locations={[0, 0.85, 1]} style={StyleSheet.absoluteFill} />
+          {theme.id === 'winter' && <WinterSnow height={illustrationHeight} />}
         </View>
       )}
       {art === null && <Svg width="100%" height="100%" aria-hidden={true}>

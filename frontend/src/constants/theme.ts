@@ -35,7 +35,7 @@ export const theme = {
 
 export type VisualTheme = typeof theme;
 
-type AlternateStyle = Exclude<MessageStyle, 'formal'>;
+type AlternateStyle = Exclude<MessageStyle, 'formal' | 'winter'>;
 type ThemeColumn = 0 | 1 | 2;
 type ThemeAlternatives<T> = { [K in keyof T]: readonly [T[K], T[K], T[K]] };
 
@@ -128,11 +128,44 @@ function createAlternateTheme(id: AlternateStyle, column: ThemeColumn): VisualTh
   };
 }
 
+const winterTheme: VisualTheme = {
+  id: 'winter',
+  colors: {
+    background: '#0C1624', surface: '#1D2028', primary: '#941F32',
+    primaryDark: '#FFF2DC', accent: '#382C32', text: '#FFF2DC',
+    muted: '#DDCFC2', border: '#836863', danger: '#FFB0AF',
+    dangerSurface: '#4F2730', highlight: '#F7D289', buttonBorder: '#F0A185',
+    hero: '#111C2A', heroMuted: '#EBDCCA', progressTrack: '#41353B',
+    backdrop: 'rgba(8, 13, 23, 0.86)',
+    onPrimary: '#FFF6E8', switchThumb: '#FFF2DC', detail: '#F4D0A1',
+    soberSurface: '#BADACB', soberText: '#1E392F',
+    navTint: '#FFB6A0', navActive: '#4A292F', navBorder: '#BD7B69',
+    icon: '#F6C47B', iconBorder: '#B48265',
+    glow: '#A75947', orbBorder: '#B98868', orbShade: 'rgba(10, 17, 30, 0.24)',
+  },
+  gradients: {
+    card: ['#30282E', '#1C2029', '#242631'],
+    button: ['#9A2635', '#6F1B28', '#8B2534'],
+    outline: ['#392B32', '#22242E'],
+    icon: ['#593134', '#342932'],
+    orb: ['#F0BD75', '#FF6F68', '#C33A4B', '#BD8859'],
+  },
+  effects: {
+    ...theme.effects,
+    card: { boxShadow: 'inset 0 1px 0 rgba(255,215,174,0.30), 0 12px 32px rgba(0,0,0,0.30)' },
+    button: { boxShadow: 'inset 0 1px 0 rgba(255,220,198,0.32), 0 5px 20px rgba(182,42,54,0.30)' },
+    nav: { boxShadow: 'inset 0 1px 0 rgba(255,199,153,0.25), 0 0 14px rgba(222,91,66,0.28)' },
+    icon: { boxShadow: 'inset 0 1px 0 rgba(255,216,177,0.25)' },
+    orb: { boxShadow: '0 0 38px rgba(241,101,74,0.33)' },
+  },
+};
+
 const palettes: Record<MessageStyle, VisualTheme> = {
   formal: theme,
   zen: createAlternateTheme('zen', 0),
   humorous: createAlternateTheme('humorous', 1),
   strict: createAlternateTheme('strict', 2),
+  winter: winterTheme,
 };
 
 export function getVisualTheme(style?: string | null): VisualTheme {

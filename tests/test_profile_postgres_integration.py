@@ -102,8 +102,9 @@ def test_profile_authenticated_isolation_and_persisted_edit(
     assert reloaded.json()["nickname"] == "updated"
 
 
+@pytest.mark.parametrize("message_style", ["zen", "winter"])
 def test_preferences_are_private_and_survive_new_session(
-    profile_api, registered_users, postgres_schema
+    profile_api, registered_users, postgres_schema, message_style
 ):
     first, first_headers = registered_users[0]
     _, second_headers = registered_users[1]
@@ -117,11 +118,11 @@ def test_preferences_are_private_and_survive_new_session(
 
     changed = profile_api.patch(
         f"{API}/profile/preferences", headers=first_headers,
-        json={"email_reminders_enabled": True, "message_style": "zen"},
+        json={"email_reminders_enabled": True, "message_style": message_style},
     )
     assert changed.status_code == 200, changed.text
     assert changed.json()["email_reminders_enabled"] is True
-    assert changed.json()["message_style"] == "zen"
+    assert changed.json()["message_style"] == message_style
     assert profile_api.get(
         f"{API}/profile", headers=second_headers
     ).json()["message_style"] == "formal"
@@ -129,7 +130,7 @@ def test_preferences_are_private_and_survive_new_session(
     with Session(postgres_schema) as db:
         account = db.get(User, first["user_id"])
         assert account.email_reminders_enabled is True
-        assert account.message_style == "zen"
+        assert account.message_style == message_style
 
     off = profile_api.patch(
         f"{API}/profile/preferences", headers=first_headers,
@@ -137,7 +138,7 @@ def test_preferences_are_private_and_survive_new_session(
     )
     assert off.status_code == 200
     assert off.json()["email_reminders_enabled"] is False
-    assert off.json()["message_style"] == "zen"
+    assert off.json()["message_style"] == message_style
 
 
 def test_password_error_preserves_session_success_revokes_prior_jwts(
