@@ -175,14 +175,21 @@ def test_sober_day_cannot_contain_alcohol(calendar_regression_data):
 # AI-GENERATED START: негативний сценарій №21 за вимогою Марії Колесник.
 def test_sober_day_cannot_contain_trigger(calendar_regression_data):
     data = calendar_regression_data
-    response = data.client.post(
+    # Згенеровано Codex за даними Марії.
+    created = data.client.post(
         URL,
         headers=data.headers,
         json={
             "date": str(today_local() - dt.timedelta(days=2)),
-            "status": "sober",
-            "trigger_category": "stress",
+            "status": "relapse",
         },
+    )
+    assert created.status_code == 201
+    url = f"{URL}/{created.json()['record_id']}"
+    response = data.client.patch(
+        url,
+        headers=data.headers,
+        json={"status": "sober", "trigger_category": "stress"},
     )
 
     assert response.status_code == 422
