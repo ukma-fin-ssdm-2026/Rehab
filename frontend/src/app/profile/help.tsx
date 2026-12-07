@@ -1,8 +1,10 @@
+// Згенеровано Codex за даними Марії.
 import { ScreenScrollView as ScrollView } from '../../components/visual/ScreenScrollView';
 import { GlassCard } from '../../components/visual/GlassCard';
 import { useState } from 'react';
-import { Linking, Pressable, Text, View } from 'react-native';
-import { profileStyles as styles } from '../../profile/styles';
+import { Linking, Text, View } from 'react-native';
+import { Pressable } from '../../components/ui/TapPressable';
+import { useProfileStyles } from '../../profile/styles';
 
 const questions = [
   {
@@ -11,15 +13,15 @@ const questions = [
   },
   {
     title: 'Як позначити зрив?',
-    answer: 'Відкрий календар, вибери день і додай запис зі статусом «Зрив». Якщо запис уже є, його можна змінити лише в межах дозволеного часу.',
+    answer: 'Відкрий календар, вибери день і додай запис зі статусом «Випив». Якщо запис уже є, його можна змінити лише в межах дозволеного часу.',
   },
   {
     title: 'Коли дозволено редагувати запис?',
     answer: 'Створити або змінити запис можна до спливу 48 годин від початку обраної київської дати, включно з точною межею. Після цього запис змінити не можна.',
   },
   {
-    title: 'Як працюють етапи?',
-    answer: 'Автоматичні етапи становлять 7, 30, 90, 180 і 365 днів. Досягнуті етапи залишаються виконаними навіть після зриву.',
+    title: 'Як працюють цілі?',
+    answer: 'Цілі встановлюються автоматично на 7, 30, 90, 180 і 365 днів тверезості. Найдовша серія визначає виконані цілі, а поточна — прогрес до наступної. Після зриву досягнуті цілі зберігаються, якщо календарна історія не змінює рекорд.',
   },
   {
     title: 'Що дозволяє особистий код?',
@@ -48,6 +50,7 @@ const questions = [
 ];
 
 export default function HelpScreen() {
+  const styles = useProfileStyles();
   const [open, setOpen] = useState<number | null>(null);
   return (
     <ScrollView contentContainerStyle={styles.container}>

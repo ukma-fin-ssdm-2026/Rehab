@@ -1,19 +1,23 @@
+// Згенеровано Codex за даними Марії.
 import { LinearGradient } from 'expo-linear-gradient';
-import { theme } from '../../constants/theme';
+import { useVisualTheme } from '../../constants/visualTheme';
 import { ScreenScrollView as ScrollView } from '../../components/visual/ScreenScrollView';
 import { GlassCard } from '../../components/visual/GlassCard';
 import { useProfile } from '../../profile/ProfileProvider';
 import { relapseLabel } from '../../messages/catalog';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, Text } from 'react-native';
+import { ActivityIndicator, Text } from 'react-native';
+import { Pressable } from '../../components/ui/TapPressable';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { getEntry, updateEntry, type CalendarEntry, type DayStatus, type TriggerCategory } from '../../api/calendar';
 import { ApiError } from '../../api/client';
 import { canEdit, drinkTypes, triggers } from '../../calendar/rules';
 import { StatusFields } from '../../calendar/StatusFields';
-import { styles } from '../../calendar/styles';
+import { useCalendarStyles } from '../../calendar/styles';
 
 export default function EntryDetailsScreen() {
+  const styles = useCalendarStyles();
+  const theme = useVisualTheme();
   const {profile}=useProfile();
   const { record_id } = useLocalSearchParams<{ record_id: string }>();
   const id = Number(record_id);
@@ -87,10 +91,10 @@ export default function EntryDetailsScreen() {
         <Text style={styles.hint}>Збережений запис. Створено: {new Date(entry.created_at).toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv' })} (Київ).</Text>
       </GlassCard>
       {editing && <>
-        <StatusFields status={status} trigger={trigger} disabled={saving || !editable}
+        <StatusFields mode="edit" status={status} trigger={trigger} disabled={saving || !editable}
           onStatus={setStatus} onTrigger={setTrigger} />
         <Text style={styles.hint}>Можна змінити лише статус і тригер. Дата, напої та коментар не редагуються.
-          Перехід на тверезість видалить напої й тригер. Для зриву напої необов’язкові.</Text>
+          Перехід на тверезість видалить напої, тригер і коментар. Зміна тригера з «Інше» видалить коментар.</Text>
         <Pressable onPress={save} disabled={saving || !editable}
           style={[styles.button, (saving || !editable) && styles.buttonDisabled]}>
           <LinearGradient pointerEvents="none" colors={theme.gradients.button} start={{x:0,y:0}} end={{x:1,y:1}} style={{position:'absolute',top:0,right:0,bottom:0,left:0,borderRadius:15}} />

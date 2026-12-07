@@ -1,21 +1,25 @@
+// Згенеровано Codex за даними Марії.
 import { LinearGradient } from 'expo-linear-gradient';
-import { theme } from '../constants/theme';
+import { useVisualTheme } from '../constants/visualTheme';
 import { ScreenScrollView as ScrollView } from '../components/visual/ScreenScrollView';
 import { GlassCard } from '../components/visual/GlassCard';
 import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Text, TextInput, View } from 'react-native';
+import { Pressable } from '../components/ui/TapPressable';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { getMyAccount, type UserSession } from '../api/auth';
 import { createEntry, type DayStatus, type TriggerCategory } from '../api/calendar';
-import { drinkTypes, entryPayload, type DraftDrink } from '../calendar/rules';
+import { drinkTypes, entryPayload, showTriggerComment, type DraftDrink } from '../calendar/rules';
 import { StatusFields } from '../calendar/StatusFields';
-import { styles } from '../calendar/styles';
+import { useCalendarStyles } from '../calendar/styles';
 
 export default function AddEntryScreen() {
+  const styles = useCalendarStyles();
+  const theme = useVisualTheme();
   const params = useLocalSearchParams<{ date?: string }>();
   const [date, setDate] = useState(typeof params.date === 'string' ? params.date : '');
   const [account, setAccount] = useState<UserSession | null>(null);
-  const [status, setStatus] = useState<DayStatus>('sober');
+  const [status, setStatus] = useState<DayStatus>('relapse');
   const [trigger, setTrigger] = useState<TriggerCategory | null>(null);
   const [drinks, setDrinks] = useState<DraftDrink[]>([]);
   const [comment, setComment] = useState('');
@@ -66,7 +70,9 @@ export default function AddEntryScreen() {
           placeholder="РРРР-ММ-ДД" style={styles.input} maxLength={10} autoCapitalize="none" />
         <Text style={styles.hint}>Від {account.tracking_start_date} до {account.current_date} включно, але не пізніше 48 годин від обраної дати.</Text>
       </GlassCard>
-      <StatusFields status={status} trigger={trigger} disabled={saving} onStatus={setStatus} onTrigger={setTrigger} />
+      <StatusFields mode="create" status={status} trigger={trigger} disabled={saving}
+        onStatus={value => { setStatus(value); if (value !== 'relapse') setComment(''); }}
+        onTrigger={value => { setTrigger(value); if (value !== 'other') setComment(''); }} />
       {status === 'relapse' && <>
         <View style={styles.sectionHeader}>
           <Text style={styles.label}>Напої (необов’язково)</Text>
@@ -88,11 +94,11 @@ export default function AddEntryScreen() {
             onChangeText={volume => setDrinks(items => items.map(item => item.id === drink.id ? { ...item, volume } : item))} />
         </GlassCard>)}
       </>}
-      <GlassCard style={styles.card}><Text style={styles.label}>Коментар (необов’язково)</Text>
+      {showTriggerComment(status, trigger) && <GlassCard style={styles.card}><Text style={styles.label}>Коментар (необов’язково)</Text>
         <TextInput accessibilityLabel="Коментар" value={comment} onChangeText={setComment} editable={!saving}
-          placeholder="Що хочеш зафіксувати?" multiline maxLength={2000} style={styles.commentInput} />
+          placeholder="Уточни причину" multiline maxLength={2000} style={styles.commentInput} />
         <Text style={styles.hint}>До 2000 символів.</Text>
-      </GlassCard>
+      </GlassCard>}
     </>}
     {!!error && <GlassCard style={styles.errorBox}><Text accessibilityRole="alert" style={styles.errorText}>{error}</Text>
       {!account && <Pressable onPress={() => setAttempt(value => value + 1)}><Text>Спробувати ще раз</Text></Pressable>}
@@ -105,3 +111,5 @@ export default function AddEntryScreen() {
     <Pressable disabled={saving} onPress={back}><Text style={styles.cancelText}>Скасувати</Text></Pressable>
   </ScrollView>;
 }
+
+// Використання ШІ: ШІ підготував початкові поля стану нотатки й помилки за сценарієм Марії.

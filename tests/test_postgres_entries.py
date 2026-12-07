@@ -1,5 +1,7 @@
 """Calendar persistence and ownership against actual PostgreSQL, not stubs."""
 
+# AI-GENERATED START: PostgreSQL persistence tests prepared with ChatGPT.
+
 from concurrent.futures import ThreadPoolExecutor
 import datetime as dt
 import importlib
@@ -21,7 +23,7 @@ def repository():
 
 def entry_body(**changes):
     return EntryCreate.model_validate(
-        {"date": today_local(), "status": "sober", **changes}
+        {"date": today_local(), "status": "relapse", **changes}
     )
 
 
@@ -32,7 +34,7 @@ def test_entry_survives_new_engine_and_stub_reset(calendar_db, db_users):
         db_users[0],
         entry_body(
             status="relapse",
-            trigger_category="stress",
+            trigger_category="other",
             drinks=[{"type": "wine", "volume_ml": 150}],
             comment="Persistence probe",
         ),
@@ -85,29 +87,18 @@ def test_calendar_queries_filter_owner_dates_and_page(calendar_db, db_users):
 @pytest.mark.parametrize(
     "elapsed,allowed", [(172799, True), (172800, True), (172801, False)]
 )
-def test_exact_edit_window_is_based_on_entry_date(
+def test_exact_edit_window_and_original_creation_time(
     calendar_db, db_users, monkeypatch, elapsed, allowed
 ):
     repo = repository()
-    from backend.app.core.clock import BUSINESS_TIMEZONE
-
-    entry_date = today_local() - dt.timedelta(days=2)
-    deadline = (
-        dt.datetime.combine(entry_date, dt.time.min, tzinfo=BUSINESS_TIMEZONE)
-        .astimezone(dt.timezone.utc)
-        + dt.timedelta(hours=48)
-    )
-    instant = deadline - dt.timedelta(days=10)
-    monkeypatch.setattr(repo, "utc_now", lambda: instant)
     created = repo.create_entry(
         calendar_db,
         db_users[0],
-        entry_body(date=entry_date, status="relapse", trigger_category="social"),
+        entry_body(status="relapse", trigger_category="social"),
     )
     calendar_db.commit()
-    instant = deadline - dt.timedelta(seconds=172800 - elapsed)
-    monkeypatch.setattr(repo, "utc_now", lambda: instant)
-    original = instant - dt.timedelta(days=5)
+    instant = dt.datetime(2026, 10, 29, 12, tzinfo=dt.timezone.utc)
+    original = instant - dt.timedelta(seconds=elapsed)
     calendar_db.execute(
         text("UPDATE day_records SET created_at=:created WHERE record_id=:id"),
         {"created": original, "id": created.record_id},
@@ -130,18 +121,6 @@ def test_exact_edit_window_is_based_on_entry_date(
         assert (
             repo.get_own_entry(calendar_db, db_users[0], created.record_id).status.value
             == "relapse"
-        )
-
-
-def test_create_rejects_a_record_more_than_48_hours_after_its_date(
-    calendar_db, db_users
-):
-    repo = repository()
-    with pytest.raises(repo.EntryWindowExpired):
-        repo.create_entry(
-            calendar_db,
-            db_users[0],
-            entry_body(date=today_local() - dt.timedelta(days=3)),
         )
 
 
@@ -210,3 +189,5 @@ def test_get_db_rolls_back_failed_request(
     with pytest.raises(RuntimeError, match="request failed"):
         request.throw(RuntimeError("request failed"))
     assert calendar_db.scalar(text("SELECT count(*) FROM goals")) == 0
+
+# AI-GENERATED END

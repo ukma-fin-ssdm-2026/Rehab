@@ -1,5 +1,7 @@
 """Opt-in PostgreSQL fixtures. Existing pure/prototype tests remain independent."""
 
+# AI-GENERATED START: PostgreSQL integration fixtures prepared with ChatGPT.
+
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -185,7 +187,7 @@ def calendar_regression_data(calendar_contract_api, registered_users, calendar_d
     )
     recent = DayRecord(
         user_id=owner["user_id"],
-        date=today_local(),
+        date=today_local() - dt.timedelta(days=1),
         status="relapse",
         trigger_category="stress",
         drinks=[],
@@ -248,3 +250,5 @@ def prototype_api(authenticated_calendar, registered_users):
             )
     finally:
         stubs.reset()
+
+# AI-GENERATED END

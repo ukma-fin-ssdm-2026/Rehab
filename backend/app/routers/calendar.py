@@ -19,6 +19,7 @@ from backend.app.security import CurrentUser, get_current_user
 
 router = APIRouter(prefix="/calendar/entries", tags=["Calendar"])
 
+
 def utc_now() -> dt.datetime:
     return dt.datetime.now(dt.timezone.utc)
 
@@ -29,7 +30,7 @@ def utc_now() -> dt.datetime:
     response_model=EntryOut,
     summary="Створити відмітку дня",
     description=(
-        "Відмічає день як тверезий (`sober`) або зрив (`relapse`) для поточного користувача. "
+        "Створює запис про вживання (`relapse`) для поточного користувача. "
         "Майбутні дати заборонені (FR-002). На одну дату може бути лише один запис. "
         "Створення дозволене до спливу 48 годин від початку обраної київської дати (FR-008). "
         "При зриві серія обнуляється, а ментор отримує сповіщення (FR-003); "
@@ -37,6 +38,10 @@ def utc_now() -> dt.datetime:
     ),
     responses={
         **COMMON_RESPONSES,
+        403: {
+            "model": ErrorResponse,
+            "description": "Минуло 48 годин від обраної дати",
+        },
         201: {
             "description": "Запис створено",
             "headers": {
@@ -46,7 +51,6 @@ def utc_now() -> dt.datetime:
                 }
             },
         },
-        403: {"model": ErrorResponse, "description": "Минуло 48 годин від обраної дати"},
         409: {"model": ErrorResponse, "description": "Запис на цю дату вже існує"},
     },
 )
@@ -176,6 +180,11 @@ def update_entry(
             "status": body.status,
             "trigger_category": body.trigger_category,
             "drinks": [] if body.status == DayStatus.sober else entry.drinks,
+            "comment": (
+                entry.comment
+                if body.status == DayStatus.relapse and body.trigger_category == "other"
+                else None
+            ),
         }
     )
     stubs.entries[record_id] = updated
