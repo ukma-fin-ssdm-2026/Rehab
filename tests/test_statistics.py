@@ -260,7 +260,7 @@ def test_statistics_recomputes_after_database_entry(calendar_db, db_users):
         EntryCreate(
             date=today_local(),
             status=DayStatus.relapse,
-            trigger_category="social",
+            trigger_category="other",
             drinks=[
                 {"type": "beer", "volume_ml": 330},
                 {"type": "wine", "volume_ml": 150},

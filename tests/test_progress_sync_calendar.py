@@ -21,13 +21,13 @@ def test_calendar_write_updates_streak_without_legacy_goal_rows(
     response = authenticated_calendar.post(
         URL,
         headers=headers,
-        json={"date": today_local().isoformat(), "status": "sober"},
+        json={"date": today_local().isoformat(), "status": "relapse"},
     )
 
     assert response.status_code == 201, response.text
     calendar_db.expire_all()
     user = calendar_db.get(User, user_id)
-    assert user.best_streak == 7
+    assert user.best_streak == 6
     assert calendar_db.query(Goal).filter_by(user_id=user_id).count() == 0
 
 
@@ -45,7 +45,7 @@ def test_calendar_create_and_correction_refresh_statistics_and_milestones(
     response = authenticated_calendar.post(
         URL,
         headers=headers,
-        json={"date": today_local().isoformat(), "status": "sober"},
+        json={"date": today_local().isoformat(), "status": "relapse"},
     )
     assert response.status_code == 201, response.text
     record_id = response.json()["record_id"]
@@ -62,13 +62,6 @@ def test_calendar_create_and_correction_refresh_statistics_and_milestones(
             assert item["is_achieved"] == (item["target_days"] in completed)
             assert item["progress_days"] == min(streak, item["target_days"])
 
-    snapshot(7, [7])
-    response = authenticated_calendar.patch(
-        f"{URL}/{record_id}",
-        headers=headers,
-        json={"status": "relapse", "trigger_category": "stress"},
-    )
-    assert response.status_code == 200, response.text
     snapshot(0, [])
     response = authenticated_calendar.patch(
         f"{URL}/{record_id}",

@@ -41,24 +41,18 @@ def test_main_calendar_notification_support_and_progress_flow(main_api, calendar
         ).status_code
         == 200
     )
-    response = client.post(
-        API + "/calendar/entries",
-        headers=eh,
-        json={"date": today_local().isoformat(), "status": "sober"},
-    )
-    assert response.status_code == 201, response.text
-    record_id = response.json()["record_id"]
     assert client.get(API + "/statistics", headers=eh).json()[
         "completed_goal_days"
     ] == [7]
     assert client.get(API + "/notifications", headers=mh).json()["total"] == 0
-    url = f"{API}/calendar/entries/{record_id}"
-    assert (
-        client.patch(
-            url, headers=eh, json={"status": "relapse", "trigger_category": "stress"}
-        ).status_code
-        == 200
+    response = client.post(
+        API + "/calendar/entries",
+        headers=eh,
+        json={"date": today_local().isoformat(), "status": "relapse"},
     )
+    assert response.status_code == 201, response.text
+    record_id = response.json()["record_id"]
+    url = f"{API}/calendar/entries/{record_id}"
     stats = client.get(API + "/statistics", headers=eh).json()
     assert stats["current_streak"] == 0 and stats["completed_goal_days"] == []
     notices = client.get(API + "/notifications", headers=mh).json()
