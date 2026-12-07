@@ -108,7 +108,7 @@ Lead time рахується від першого коміту PR до заве
 - **№2 — економія запусків:** зміни реалізовано в [PR #272](https://github.com/ukma-fin-ssdm-2026/Rehab/pull/272); вихідні вимірювання та стан порівняння «до/після» наведено у [звіті](./bonus2-ci-runners.md).
 - **№3 — рівні тестів:** [реалізація](https://github.com/ukma-fin-ssdm-2026/Rehab/pull/271), перевірені PR/main запуски й докази в [звіті](./bonus-test-tiers.md).
 - **№4 — нестабільні тести:** [workflow run #44313164492](https://github.com/ukma-fin-ssdm-2026/Rehab/actions/runs/44313164492) і результати п’яти повторів у [звіті](./bonus-flaky-tests.md).
-- **№5 — образ у GHCR.** [Dockerfile](../../Dockerfile) і [workflow публікації](../../.github/workflows/publish-ghcr.yml) злиті в [PR №275](https://github.com/ukma-fin-ssdm-2026/Rehab/pull/275). Після успішного CI образи опубліковано в [GHCR](https://github.com/ukma-fin-ssdm-2026/Rehab/pkgs/container/rehab) під повними SHA.
+- **№5 — образ у GHCR.** [Dockerfile](../../Dockerfile) і [workflow публікації](../../.github/workflows/publish-ghcr.yml) злиті в [PR №275](https://github.com/ukma-fin-ssdm-2026/Rehab/pull/275). Після успішного CI образи опубліковано в [GHCR](https://github.com/ukma-fin-ssdm-2026/Rehab/pkgs/container/rehab) під повними SHA. Для першого образу з SHA `4da0517428c806d70831f89dd1d9c8ef3c9f5ac6` [журнал публікації](https://github.com/ukma-fin-ssdm-2026/Rehab/actions/runs/44343800119) містить digest `sha256:1e28601b31bdb2d28c0ca01c31f3fb5dba996d4093570420bcf4877d97a3f451`.
 
 ### Метрики за публікаціями образу в GHCR
 
