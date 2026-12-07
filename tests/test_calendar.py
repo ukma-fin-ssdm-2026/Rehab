@@ -152,12 +152,12 @@ def test_fr008_decision_table(
     from backend.app.core.clock import BUSINESS_TIMEZONE
 
     entry_date = dt.date(2026, 10, 27)
-    deadline = (
-        dt.datetime.combine(entry_date, dt.time.min, tzinfo=BUSINESS_TIMEZONE)
-        .astimezone(dt.timezone.utc)
-        + dt.timedelta(hours=48)
-    )
-    fixed_now = deadline - elapsed
+    # AI-GENERATED START
+    window_start = dt.datetime.combine(
+        entry_date, dt.time.min, tzinfo=BUSINESS_TIMEZONE
+    ).astimezone(dt.timezone.utc)
+    fixed_now = window_start + elapsed
+    # AI-GENERATED END
     monkeypatch.setattr(calendar_router, "utc_now", lambda: fixed_now)
 
     original = data.db.get(DayRecord, data.recent_id)
