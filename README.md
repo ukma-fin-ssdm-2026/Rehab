@@ -58,7 +58,7 @@
 | [Frontend](https://rehab-web-b9d5.onrender.com) | [f52934b](https://github.com/ukma-fin-ssdm-2026/Rehab/commit/f52934b27f785d9103df5280d7e087696926f63b) | 04.12.2026 19:06:24 |
 | [API](https://rehab-api-0na0.onrender.com) | [f52934b](https://github.com/ukma-fin-ssdm-2026/Rehab/commit/f52934b27f785d9103df5280d7e087696926f63b) | 04.12.2026 19:06:23 |
 
-Neon оновлено до `0003_independent_email_reminders (head)`. Результати перевірок наведено в [документації розгортання](docs/deployment/render-neon.md#6-перевірка-розгортання).
+На момент розгортання PR №289 Neon оновили до `0003_independent_email_reminders`. Результати перевірок наведено в [документації розгортання](docs/deployment/render-neon.md#6-перевірка-розгортання).
 
 Історичні дані розгортання за звітом Софії від 01.11.2026:
 
@@ -72,8 +72,7 @@ Frontend після №225 не перезбирався: frontend/ у цьом�
 Реєстрація й вхід використовують Argon2/JWT; дані зберігаються в PostgreSQL.
 Доступні профіль із фото/паролем/налаштуваннями, менторство за постійним кодом,
 читання даних підопічного, приватні повідомлення й коментарі підтримки.
-Скарги розглядаються в адмінці; схвалення закриває конкретну пару, без глобального
-блокування акаунта. Фіксовані етапи: 7/30/90/180/365 днів.
+У вкладці «Скарги» адміністратор переглядає чергу й історію рішень. Схвалення завершує конкретний зв’язок менторства без блокування акаунта. Вкладка «Аналітика» показує агреговані показники. Фіксовані етапи: 7/30/90/180/365 днів.
 
 Календар, перерахунок прогресу й перша подія зриву зберігаються разом.
 Відсутність запису означає тверезий день. Нагадування створюються після 20:00
@@ -234,8 +233,8 @@ Rehab/
 
 | Лабораторна | Основні артефакти |
 |---|---|
-| **Lab 01 — Організація команди** | [Team Charter](TeamCharter.md), [README](README.md), [CI Pipeline](.github/workflows/ci.yml) |
-| **Lab 02 — Вимоги** | [User Stories](docs/requirements/user-stories.md), [FR/NFR](docs/requirements/requirements.md), [RTM](docs/requirements/rtm.md), [Опис проєкту](Project-Description.md) |
+| **Lab 01 — Організація команди** | [Team Charter](TeamCharter.md), [README](README.md), [CI Pipeline](.github/workflows/ci.yml), [Опис проєкту](Project-Description.md) |
+| **Lab 02 — Вимоги** | [User Stories](docs/requirements/user-stories.md), [FR/NFR](docs/requirements/requirements.md), [RTM](docs/requirements/rtm.md) |
 | **Lab 03 — Архітектура** | [HLD](docs/architecture/high-level-design.md), [UML](docs/architecture/uml/), [ADR](docs/architecture/decisions/), [Data Model](docs/architecture/data-model.md), [STRIDE](docs/architecture/threat-model.md), [Architecture Traceability](docs/architecture/traceability-matrix.md) |
 | **Lab 04 — API** | [API Design](docs/api/api-design.md), [OpenAPI](docs/api/openapi-generated.yaml), [Quality Attributes](docs/api/quality-attributes.md), [Swagger UI](https://ukma-fin-ssdm-2026.github.io/Rehab/) |
 | **Lab 05 — Якість коду** | [Progress Report](docs/code-quality/progress.md), [Static Analysis](docs/code-quality/static-analysis.md), [Code Review](docs/code-quality/review-report.md) |
@@ -550,3 +549,5 @@ npm run export:web
 ## Використання ШІ — оновлення документації
 
 Codex (OpenAI) використано для перевірки актуальності тексту, посилань і джерел результатів. Агент прочитав відповідні файли й зауваження викладача, звірив локальні посилання та узгодженість requirements/test-plan/RTM; результати запусків зазначаються окремо з датою. Історичні результати не видаються за нові, людський взаємний огляд та ручне онлайн-приймання цим записом не підтверджуються. Команда переглядає зміни в PR перед злиттям. Джерела правил: [критерії курсу](https://ssdm-2026.cs-courses.org/midterm-evaluation.html), [політика ШІ](https://ssdm-2026.cs-courses.org/ai-policy.html).
+
+**Уточнення для цієї редакції.** Codex (GPT-6.2) допоміг звірити назви вкладок із маршрутизацією адмінки та перенести посилання на опис проєкту до Lab 01 за умовою курсу.

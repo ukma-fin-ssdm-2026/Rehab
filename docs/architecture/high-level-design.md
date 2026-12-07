@@ -6,7 +6,7 @@
 
 ## Компоненти
 
-- Frontend: авторизація й відновлення сесії, ProfileProvider, календар, статистика, цілі, менторство, inbox, скарги та адмінка.
+- Frontend: авторизація й відновлення сесії, ProfileProvider, календар, статистика, цілі, менторство, inbox і подання скарг. В адмінці «Скарги» відкриває чергу та деталі скарг, а «Аналітика» показує агреговані показники.
 - Backend: auth/profile/mentorship/calendar/goals/statistics/notifications/complaints/admin і окремо захищений internal job.
 - PostgreSQL: облікові записи, фото BYTEA, календар, зв’язки, повідомлення, підтримка, скарги та outbox. Міграції Alembic 0001_initial → 0002_team_foundation.
 - Gmail sender: лише opt-in копії щоденних нагадувань; секрети зберігаються в середовищі backend.
@@ -51,7 +51,7 @@ Render Static Site (Expo dist), Render Web Service Free (FastAPI) та Neon Free
 | Calendar → Progress | services.progress_sync.recompute_progress | Перерахунок рекорду без самостійного commit |
 | Calendar → Notifications | services.notifications.emit_relapse_once | Перша подія після flush, у тій самій транзакції |
 | Mentorship/Support → Access | services.mentorship.require_active_mentor | Активний зв’язок і узгоджені блокування; не лише роль |
-| Admin → Complaints | services.complaints.decide_complaint | Рішення та завершення пари в одній транзакції |
+| Admin → Complaints | services.complaints.decide_complaint | Нове рішення й подія в `complaint_events` зберігаються в одній транзакції. При схваленні транзакція також охоплює завершення зв’язку. |
 | Job → Reminder/Email services | create_due_reminders; deliver_pending_reminders | Спочатку inbox/outbox і commit, потім зовнішня Gmail-відправка |
 
 Схеми HTTP — Pydantic у models.py та schemas/; збереження — окремі ORM у db/models/. Межі довіри: TB-1 Browser/Web, TB-2 API/Services/Job/Mail, TB-3 PostgreSQL; Gmail — зовнішній сервіс. Відповідні ризики — у [STRIDE](threat-model.md).
@@ -59,3 +59,5 @@ Render Static Site (Expo dist), Render Web Service Free (FastAPI) та Neon Free
 ## Використання ШІ — оновлення документації
 
 Codex (OpenAI) використано для звірки архітектурних описів, модулів і обмежень із кодом. Агент прочитав відповідні файли й зауваження викладача, звірив локальні посилання та узгодженість requirements/test-plan/RTM; результати запусків зазначаються окремо з датою. Історичні результати не видаються за нові, людський взаємний огляд та ручне онлайн-приймання цим записом не підтверджуються. Команда переглядає зміни в PR перед злиттям. Джерела правил: [критерії курсу](https://ssdm-2026.cs-courses.org/midterm-evaluation.html), [політика ШІ](https://ssdm-2026.cs-courses.org/ai-policy.html).
+
+**Уточнення для цієї редакції.** Codex (GPT-6.2) допоміг звірити екрани адмінки з маршрутизацією та уточнити межу транзакції за `routers/admin.py` і `services/complaints.py`.
