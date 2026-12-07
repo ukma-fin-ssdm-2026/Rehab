@@ -243,8 +243,8 @@ SonarQube повернув Quality Gate `OK`, дублювання — 0,0%;
 
 **Результати:** характеризаційні тести успішно пройшли CI як до рефакторингу, так і після нього. Історія двох послідовних комітів підтверджує порядок *Tests Before Refactoring*.
 
-### Бонус №3 — автоматизований реліз (налаштування)
+### Бонус №3 — автоматизований реліз
 
-У [PR №239](https://github.com/ukma-fin-ssdm-2026/Rehab/pull/239) налаштовано Release Please у GitHub Actions. Conventional Commit `refactor:` включений до журналу змін як **Refactoring**; тип версії визначається правилами SemVer та налаштуванням релізного інструмента. Інструмент має автоматично оновлювати версію у `pyproject.toml`, `version.txt`, `.release-please-manifest.json`, запис у `CHANGELOG.md`, а після злиття релізного PR створювати тег `vX.Y.Z` і GitHub Release. [Процедура перевірки](https://github.com/ukma-fin-ssdm-2026/Rehab/blob/lab08-bonus-automated-release-20261103/docs/refactoring/automated-release.md).
+У [PR №239](https://github.com/ukma-fin-ssdm-2026/Rehab/pull/239) Release Please пройшов перевірки конфігурації, і PR закрили без злиття. Налаштування перенесено від актуального `main`. [Порядок запуску і перевірки релізу](./automated-release.md).
 
-**Результати:** [PR №239](https://github.com/ukma-fin-ssdm-2026/Rehab/pull/239) пройшов CI, включно з Backend, Frontend, SonarQube та перевірками конфігурації. Конфігурацію Release Please додано окремо від чинного релізу `1.0.1`; історичні результати реального запуску інструмента не підміняються перевірками PR.
+Для підтвердження бонусу потрібні посилання на релізний PR, успішний прогін Release Please, створений ним GitHub Release і відеопояснення.

@@ -10,6 +10,7 @@
     "tests/test_formatting.py",
     "tests/test_goal_progress.py",
     "tests/test_goal_schemas.py",
+    "tests/test_release_config.py",
     "tests/test_sobriety.py",
     "tests/test_stubs_characterization.py"
   ]
