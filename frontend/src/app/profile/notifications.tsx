@@ -1,6 +1,6 @@
 import { ScreenScrollView as ScrollView } from '../../components/visual/ScreenScrollView';
 import { GlassCard } from '../../components/visual/GlassCard';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Switch, Text } from 'react-native';
 import { updateProfilePreferences } from '../../api/profile';
 import { Button } from '../../components/ui/Button';
@@ -14,16 +14,27 @@ export default function NotificationSettingsScreen() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
-  async function change(enabled: boolean) {
-    if (!profile || saving) return;
+  const [draft, setDraft] = useState<boolean | null>(null);
+  const [success, setSuccess] = useState(false);
+  const savingRef = useRef(false);
+  const enabled = draft ?? profile?.email_reminders_enabled ?? false;
+  const dirty = !!profile && enabled !== profile.email_reminders_enabled;
+
+  async function save() {
+    if (!profile || !dirty || savingRef.current) return;
+    savingRef.current = true;
     setSaving(true);
     setError('');
+    setSuccess(false);
     try {
-      await updateProfilePreferences({ email_reminders_enabled: enabled });
-      await refreshProfile();
+      const updated = await updateProfilePreferences({ email_reminders_enabled: enabled });
+      await refreshProfile(updated);
+      setDraft(null);
+      setSuccess(true);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Не вдалося зберегти налаштування.');
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   }
@@ -37,9 +48,9 @@ export default function NotificationSettingsScreen() {
       <Text style={styles.title}>Сповіщення та пошта</Text>
       <GlassCard style={styles.card}>
         <Text style={styles.field}>Дублювати щоденне нагадування на пошту</Text>
-        <Switch value={profile.email_reminders_enabled} disabled={saving}
+        <Switch value={enabled} disabled={saving}
           accessibilityLabel="Дублювати щоденне нагадування на пошту"
-          onValueChange={value => { void change(value); }}
+          onValueChange={value => { setDraft(value); setSuccess(false); setError(''); }}
           trackColor={{ false: theme.colors.border, true: theme.colors.primary }}
           thumbColor={theme.colors.highlight} />
         <Text style={styles.muted}>Адреса: {profile.email}</Text>
@@ -49,7 +60,8 @@ export default function NotificationSettingsScreen() {
           про зрив чи коментарі підтримки.
         </Text>
         {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
-        <Button title="Оновити" disabled={saving} onPress={() => { void refreshProfile(); }} />
+        {success && <Text accessibilityLiveRegion="polite" style={styles.text}>Налаштування збережено.</Text>}
+        <Button title="Оновити" disabled={!dirty} loading={saving} onPress={() => { void save(); }} />
       </GlassCard>
     </ScrollView>
   );

@@ -62,7 +62,7 @@ def calendar_api(postgres_schema, db_users):
 
 
 def payload(**changes):
-    return {"date": str(today_local()), "status": "sober", **changes}
+    return {"date": str(today_local()), "status": "relapse", **changes}
 
 
 def test_create_list_details_and_progress_callback(calendar_api, db_users):
@@ -191,3 +191,11 @@ def test_recent_patch_updates_details_and_progress(calendar_api):
     assert response.json()["drinks"] == []
     assert response.json()["trigger_category"] is None
     assert len(calls) == 2
+
+
+def test_sober_creation_is_rejected_without_writes(calendar_api):
+    client, _, _, calls = calendar_api
+    response = client.post(URL, headers=HEADERS, json=payload(status="sober"))
+    assert response.status_code == 422
+    assert client.get(URL, headers=HEADERS).json()["total"] == 0
+    assert calls == []

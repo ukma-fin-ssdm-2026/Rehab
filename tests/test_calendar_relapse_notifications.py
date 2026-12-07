@@ -52,7 +52,7 @@ def write(client, headers, status, record_id=None):
 
 def test_calendar_emits_once_and_support_reaches_mentee(flow):
     client, db, mh, eh, rid = flow
-    created = write(client, eh, "sober")
+    created = write(client, eh, "relapse")
     assert created.status_code == 201, created.text
     record_id = created.json()["record_id"]
     for status in ("relapse", "relapse", "sober", "relapse"):

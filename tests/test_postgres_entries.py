@@ -21,7 +21,7 @@ def repository():
 
 def entry_body(**changes):
     return EntryCreate.model_validate(
-        {"date": today_local(), "status": "sober", **changes}
+        {"date": today_local(), "status": "relapse", **changes}
     )
 
 
@@ -32,7 +32,7 @@ def test_entry_survives_new_engine_and_stub_reset(calendar_db, db_users):
         db_users[0],
         entry_body(
             status="relapse",
-            trigger_category="stress",
+            trigger_category="other",
             drinks=[{"type": "wine", "volume_ml": 150}],
             comment="Persistence probe",
         ),

@@ -31,7 +31,7 @@ def utc_now() -> dt.datetime:
     response_model=EntryOut,
     summary="Створити відмітку дня",
     description=(
-        "Відмічає день як тверезий (`sober`) або зрив (`relapse`) для поточного користувача. "
+        "Створює запис про вживання (`relapse`) для поточного користувача. "
         "Майбутні дати заборонені (FR-002). На одну дату може бути лише один запис. "
         "При зриві серія обнуляється, а ментор отримує сповіщення (FR-003); "
         "у заглушці сповіщення не надсилається."
@@ -170,6 +170,11 @@ def update_entry(
             "status": body.status,
             "trigger_category": body.trigger_category,
             "drinks": [] if body.status == DayStatus.sober else entry.drinks,
+            "comment": (
+                entry.comment
+                if body.status == DayStatus.relapse and body.trigger_category == "other"
+                else None
+            ),
         }
     )
     stubs.entries[record_id] = updated

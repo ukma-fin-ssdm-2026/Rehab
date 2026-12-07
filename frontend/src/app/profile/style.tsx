@@ -1,6 +1,6 @@
 import { ScreenScrollView as ScrollView } from '../../components/visual/ScreenScrollView';
 import { GlassCard } from '../../components/visual/GlassCard';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
 import { updateProfilePreferences } from '../../api/profile';
 import { Button } from '../../components/ui/Button';
@@ -23,16 +23,33 @@ export default function MessageStyleScreen() {
   const [error, setError] = useState('');
   const [warning, setWarning] = useState(false);
 
-  async function choose(value: MessageStyle) {
-    if (!profile || saving || profile.message_style === value) return;
+  const [draft, setDraft] = useState<MessageStyle | null>(null);
+  const [success, setSuccess] = useState(false);
+  const savingRef = useRef(false);
+  const selected = draft ?? profile?.message_style ?? 'formal';
+  const dirty = !!profile && selected !== profile.message_style;
+
+  function choose(value: MessageStyle) {
+    setDraft(value);
+    setSuccess(false);
+    setError('');
+  }
+
+  async function save() {
+    if (!profile || !dirty || savingRef.current || warning) return;
+    savingRef.current = true;
     setSaving(true);
     setError('');
+    setSuccess(false);
     try {
-      await updateProfilePreferences({ message_style: value });
-      await refreshProfile();
+      const updated = await updateProfilePreferences({ message_style: selected });
+      await refreshProfile(updated);
+      setDraft(null);
+      setSuccess(true);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Не вдалося змінити стиль.');
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   }
@@ -50,23 +67,24 @@ export default function MessageStyleScreen() {
       <GlassCard style={styles.card}>
         {choices.map(item => (
           <Pressable key={item.key} accessibilityRole="radio"
-            accessibilityState={{ selected: profile.message_style === item.key, disabled: saving }}
-            disabled={saving} onPress={() => { if (item.key==='humorous' && profile.message_style!=='humorous') setWarning(true); else void choose(item.key); }}
-            style={{ borderWidth: 1, borderColor: profile.message_style === item.key
+            accessibilityState={{ selected: selected === item.key, disabled: saving }}
+            disabled={saving} onPress={() => { if (item.key==='humorous' && selected!=='humorous' && profile.message_style!=='humorous') setWarning(true); else choose(item.key); }}
+            style={{ borderWidth: 1, borderColor: selected === item.key
               ? theme.colors.buttonBorder : theme.colors.border, padding: 14, borderRadius: 12 }}>
-            <Text style={styles.field}>{item.title} {profile.message_style === item.key ? '✓' : ''}</Text>
+            <Text style={styles.field}>{item.title} {selected === item.key ? '✓' : ''}</Text>
             <Text style={styles.muted}>{item.detail}</Text>
           </Pressable>
         ))}
         {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
-        <Button title="Оновити" disabled={saving} onPress={() => { void refreshProfile(); }} />
+        {success && <Text accessibilityLiveRegion="polite" style={styles.text}>Налаштування збережено.</Text>}
+        <Button title="Оновити" disabled={!dirty || warning} loading={saving} onPress={() => { void save(); }} />
       </GlassCard>
       <Modal visible={warning} transparent animationType="fade" onRequestClose={()=>setWarning(false)}>
         <View style={{flex:1,backgroundColor:theme.colors.backdrop,justifyContent:'center',padding:24}}>
           <GlassCard accessibilityViewIsModal style={[styles.card,{backgroundColor:theme.colors.background}]}>
             <Text style={styles.title}>Ненормативна лексика</Text>
             <Text style={styles.subtitle}>Гумористичний стиль містить матюки й грубі жарти в автоматичних текстах застосунку та поштових нагадуваннях. Обирай його, лише якщо тобі комфортний такий тон.</Text>
-            <Button title="Обрати гумористичний" onPress={()=>{setWarning(false);void choose('humorous');}} />
+            <Button title="Обрати гумористичний" onPress={()=>{setWarning(false);choose('humorous');}} />
             <Button title="Скасувати" onPress={()=>setWarning(false)} />
           </GlassCard>
         </View>

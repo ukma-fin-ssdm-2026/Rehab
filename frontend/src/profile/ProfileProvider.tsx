@@ -16,7 +16,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const requestVersion = useRef(0);
 
-  const refreshProfile = useCallback(async () => {
+  const refreshProfile = useCallback(async (updated?: ProfileOut) => {
     const version = ++requestVersion.current;
     if (userId === null) {
       setProfile(null);
@@ -24,6 +24,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       setLoading(false);
       return;
     }
+    if (updated?.user_id === userId) setProfile(updated);
     setError(null);
     setLoading(true);
     try {
