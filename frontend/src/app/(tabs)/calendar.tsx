@@ -1,4 +1,3 @@
-// Згенеровано Codex за даними Марії.
 import { ScreenScrollView as ScrollView } from '../../components/visual/ScreenScrollView';
 import { GlassCard } from '../../components/visual/GlassCard';
 import { useProfile } from '../../profile/ProfileProvider';
@@ -6,12 +5,11 @@ import { relapseLabel } from '../../messages/catalog';
 
 import { useCallback, useState } from 'react';
 import { router, useFocusEffect } from 'expo-router';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { Pressable } from '../../components/ui/TapPressable';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { getMyAccount } from '../../api/auth';
 import { listEntries, type CalendarEntry } from '../../api/calendar';
-import { dayStatus, kyivDate, shiftedMonth, triggers } from '../../calendar/rules';
-import { createThemedStyles, useVisualTheme } from '../../constants/visualTheme';
+import { canEdit, dayStatus, kyivDate, shiftedMonth, triggers } from '../../calendar/rules';
+import { theme } from '../../constants/theme';
 
 const weekdays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
 
@@ -40,8 +38,6 @@ function getMonthDays(year: number, month: number): (string | null)[] {
 }
 
 export default function CalendarScreen() {
-  const theme = useVisualTheme();
-  const styles = useStyles();
   const {profile}=useProfile();
   const relapseName=relapseLabel(profile?.message_style ?? 'formal');
   const [today, setToday] = useState(kyivDate());
@@ -81,7 +77,8 @@ export default function CalendarScreen() {
   const entryByDate = new Map(entries.map(entry => [entry.date, entry]));
   const selectedEntry = entryByDate.get(selectedDate);
   const available = !loading && !error && trackingStart !== null;
-  const mayCreate = available && selectedDate >= trackingStart! && selectedDate <= today;
+  const mayCreate = available && selectedDate >= trackingStart! && selectedDate <= today
+    && canEdit(selectedDate);
   function getDayStatus(date: string) {
     return available ? dayStatus(date, entryByDate.get(date), trackingStart, today) : 'empty';
   }
@@ -141,7 +138,7 @@ export default function CalendarScreen() {
 
             const status = getDayStatus(date);
             const isToday = date === today;
-            const isSelected = status !== 'empty' && date === selectedDate;
+            const isSelected = date === selectedDate;
 
             return (
               <View key={date} style={styles.dayCell}>
@@ -151,19 +148,15 @@ export default function CalendarScreen() {
                       ? 'зрив'
                       : status === 'sober'
                         ? 'тверезий день'
-                        : 'недоступна дата'
+                        : 'без позначки'
                   }`}
-                  disabled={status === 'empty'}
-                  accessibilityState={{ disabled: status === 'empty' }}
                   onPress={() => setSelectedDate(date)}
                   style={[
                     styles.dayButton,
-                    status === 'empty' && styles.inactiveDay,
                     status === 'sober' && styles.soberDay,
                     status === 'relapse' && styles.relapseDay,
                     isToday && styles.today,
                     isSelected && styles.selectedDay,
-                    isSelected && status === 'sober' && styles.selectedSoberDay,
                   ]}
                 >
                   <Text
@@ -193,9 +186,13 @@ export default function CalendarScreen() {
           <View style={[styles.legendDot, styles.relapseDay]} />
           <Text style={styles.legendText}>{relapseName}</Text>
         </View>
+        <View style={styles.legendItem}>
+          <View style={[styles.legendDot, styles.emptyDot]} />
+          <Text style={styles.legendText}>Без позначки</Text>
+        </View>
       </View>
 
-      {mayCreate && <GlassCard style={styles.card}>
+      {available && <GlassCard style={styles.card}>
         <Text style={styles.cardTitle}>Обраний день</Text>
         <Text style={styles.selectedDate}>{selectedDate}</Text>
 
@@ -217,13 +214,22 @@ export default function CalendarScreen() {
 
           if (status === 'sober') {
             return (
-              <Text style={styles.statusText}>
-                Статус: Тверезість
-              </Text>
+              <>
+                <Text style={styles.statusText}>
+                  Тверезий день за правилами відстеження. Окремий запис не створено.
+                </Text>
+                {!canEdit(selectedDate) && <Text style={styles.secondary}>
+                  Запис можна створити лише протягом 48 годин від обраної дати.
+                </Text>}
+              </>
             );
           }
 
-          return null;
+          return (
+            <Text style={styles.secondary}>
+              Для цього дня немає позначки.
+            </Text>
+          );
         })()}
         {selectedEntry ? <Pressable style={styles.retryButton} onPress={() => router.push({
           pathname: '/entry/[record_id]', params: { record_id: selectedEntry.record_id },
@@ -262,7 +268,7 @@ export default function CalendarScreen() {
   );
 }
 
-const useStyles = createThemedStyles(theme => StyleSheet.create({
+const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
     backgroundColor: theme.colors.background,
@@ -350,10 +356,10 @@ const useStyles = createThemedStyles(theme => StyleSheet.create({
     fontWeight: '500',
   },
   soberDay: {
-    backgroundColor: theme.colors.soberSurface,
+    backgroundColor: '#A8E2CB',
   },
   soberDayText: {
-    color: theme.colors.soberText,
+    color: '#163A2E',
   },
   relapseDay: {
     backgroundColor: theme.colors.dangerSurface,
@@ -368,9 +374,6 @@ const useStyles = createThemedStyles(theme => StyleSheet.create({
   selectedDay: {
     borderColor: theme.colors.primaryDark,
     borderWidth: 2,
-  },
-  selectedSoberDay: {
-    borderColor: theme.id === 'formal' ? theme.colors.primaryDark : theme.colors.soberText,
   },
   selectedDayText: {
     color: theme.colors.text,
@@ -401,7 +404,11 @@ const useStyles = createThemedStyles(theme => StyleSheet.create({
     height: 12,
     borderRadius: 4,
   },
-  inactiveDay: { opacity: 0.35 },
+  emptyDot: {
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+  },
   legendText: {
     color: theme.colors.muted,
     fontSize: 12,
@@ -483,6 +490,4 @@ const useStyles = createThemedStyles(theme => StyleSheet.create({
     color: theme.colors.text,
     fontWeight: '500',
   },
-}));
-
-// Використання ШІ: ШІ згенерував допоміжні функції місячної сітки за правилами календаря, які задала Марія.
+});

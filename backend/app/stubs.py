@@ -2,8 +2,8 @@
 
 Стартові дані (для користувача з id=42):
   - початок відстеження: 6 днів тому
-  - запис №1: створений 5 днів тому, редагувати вже не можна (FR-008 -> 403)
-  - запис №2: створений годину тому, редагувати можна
+  - запис №1: за давню дату, створення/редагування заборонені (FR-008 -> 403)
+  - запис №2: сьогоднішня дата, редагувати можна у 48-годинному вікні
 """
 
 import datetime as dt
@@ -34,7 +34,7 @@ def _initial_entries(now: dt.datetime, today: dt.date) -> tuple[EntryOut, EntryO
         EntryOut(
             record_id=next_entry_id(),
             user_id=42,
-            date=today - dt.timedelta(days=1),
+            date=today,
             status=DayStatus.relapse,
             trigger_category=TriggerCategory.stress,
             created_at=now - dt.timedelta(hours=1),

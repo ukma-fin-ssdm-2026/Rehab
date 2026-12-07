@@ -11,7 +11,7 @@ AUTH_HEADERS = "owner"
 
 def test_recent_entry_can_be_updated(calendar_regression_data):
     data = calendar_regression_data
-    """Запис, створений годину тому, можна редагувати."""
+    """Сьогоднішній запис можна редагувати у його 48-годинному вікні."""
 
     response = data.client.patch(
         f"{API_URL}/{data.recent_id}",
@@ -30,7 +30,7 @@ def test_recent_entry_can_be_updated(calendar_regression_data):
 
 def test_old_entry_cannot_be_updated(calendar_regression_data):
     data = calendar_regression_data
-    """Запис, створений п'ять днів тому, редагувати не можна."""
+    """Запис для дати поза 48-годинним вікном редагувати не можна."""
 
     response = data.client.patch(
         f"{API_URL}/{data.old_id}",
@@ -149,10 +149,19 @@ def test_fr008_decision_table(
     data = calendar_regression_data
     headers = {"owner": data.headers, "other": data.second_headers}.get(headers)
 
-    fixed_now = dt.datetime(2026, 10, 27, 12, 0, tzinfo=dt.timezone.utc)
+    from backend.app.core.clock import BUSINESS_TIMEZONE
+
+    entry_date = dt.date(2026, 10, 27)
+    deadline = (
+        dt.datetime.combine(entry_date, dt.time.min, tzinfo=BUSINESS_TIMEZONE)
+        .astimezone(dt.timezone.utc)
+        + dt.timedelta(hours=48)
+    )
+    fixed_now = deadline - elapsed
     monkeypatch.setattr(calendar_router, "utc_now", lambda: fixed_now)
 
     original = data.db.get(DayRecord, data.recent_id)
+    original.date = entry_date
     original.created_at = fixed_now - elapsed
     data.db.commit()
     before_edit = (original.status, original.trigger_category, original.created_at)
@@ -219,10 +228,11 @@ def test_editing_rejects_forbidden_fields(
     assert (initial.status, initial.created_at) == before
 
 
-def test_editing_does_not_extend_original_window(monkeypatch, calendar_regression_data):
+def test_editing_does_not_extend_date_based_window(monkeypatch, calendar_regression_data):
     data = calendar_regression_data
-    fixed_time = dt.datetime(2026, 10, 27, 12, 0, tzinfo=dt.timezone.utc)
+    fixed_time = dt.datetime(2026, 10, 27, 20, 0, tzinfo=dt.timezone.utc)
     initial = data.db.get(DayRecord, data.recent_id)
+    initial.date = dt.date(2026, 10, 26)
     original_created_at = fixed_time - dt.timedelta(hours=47)
 
     initial.created_at = original_created_at
@@ -244,7 +254,7 @@ def test_editing_does_not_extend_original_window(monkeypatch, calendar_regressio
     monkeypatch.setattr(
         calendar_router,
         "utc_now",
-        lambda: fixed_time + dt.timedelta(hours=2),
+        lambda: fixed_time + dt.timedelta(hours=3),
     )
 
     second_response = data.client.patch(

@@ -14,12 +14,10 @@ from backend.app.models import (
     EntryUpdate,
     ErrorResponse,
 )
+from backend.app.repositories.entries import entry_window_open
 from backend.app.security import CurrentUser, get_current_user
 
 router = APIRouter(prefix="/calendar/entries", tags=["Calendar"])
-
-EDIT_WINDOW = dt.timedelta(hours=48)
-
 
 def utc_now() -> dt.datetime:
     return dt.datetime.now(dt.timezone.utc)
@@ -31,8 +29,9 @@ def utc_now() -> dt.datetime:
     response_model=EntryOut,
     summary="Створити відмітку дня",
     description=(
-        "Створює запис про вживання (`relapse`) для поточного користувача. "
+        "Відмічає день як тверезий (`sober`) або зрив (`relapse`) для поточного користувача. "
         "Майбутні дати заборонені (FR-002). На одну дату може бути лише один запис. "
+        "Створення дозволене до спливу 48 годин від початку обраної київської дати (FR-008). "
         "При зриві серія обнуляється, а ментор отримує сповіщення (FR-003); "
         "у заглушці сповіщення не надсилається."
     ),
@@ -47,6 +46,7 @@ def utc_now() -> dt.datetime:
                 }
             },
         },
+        403: {"model": ErrorResponse, "description": "Минуло 48 годин від обраної дати"},
         409: {"model": ErrorResponse, "description": "Запис на цю дату вже існує"},
     },
 )
@@ -66,6 +66,13 @@ def create_entry(
             "ENTRY_ALREADY_EXISTS",
             f"Запис на дату {body.date} уже існує",
             {"date": str(body.date)},
+        )
+
+    if not entry_window_open(body.date, utc_now()):
+        raise api_error(
+            403,
+            "ENTRY_WINDOW_EXPIRED",
+            "Запис можна створити лише протягом 48 годин від обраної дати",
         )
 
     entry = EntryOut(
@@ -136,14 +143,14 @@ def list_entries(
     summary="Змінити статус відміченого дня",
     description=(
         "Змінює статус (і тригер) існуючого запису. Дату змінити не можна. "
-        "Редагування дозволене лише протягом 48 годин з моменту створення запису (FR-008), "
+        "Редагування дозволене до спливу 48 годин від початку обраної київської дати (FR-008), "
         "після цього повертається 403."
     ),
     responses={
         **COMMON_RESPONSES,
         403: {
             "model": ErrorResponse,
-            "description": "Минуло 48 годин з моменту створення запису",
+            "description": "Минуло 48 годин від обраної дати",
         },
         404: {"model": ErrorResponse, "description": "Запис не знайдено"},
     },
@@ -157,8 +164,7 @@ def update_entry(
     if entry is None or entry.user_id != user.user_id:
         raise api_error(404, "ENTRY_NOT_FOUND", f"Запис {record_id} не знайдено")
 
-    age = utc_now() - entry.created_at
-    if age > EDIT_WINDOW:
+    if not entry_window_open(entry.date, utc_now()):
         raise api_error(
             403,
             "EDIT_WINDOW_EXPIRED",
@@ -170,11 +176,6 @@ def update_entry(
             "status": body.status,
             "trigger_category": body.trigger_category,
             "drinks": [] if body.status == DayStatus.sober else entry.drinks,
-            "comment": (
-                entry.comment
-                if body.status == DayStatus.relapse and body.trigger_category == "other"
-                else None
-            ),
         }
     )
     stubs.entries[record_id] = updated

@@ -4,8 +4,6 @@ Only the authentication and progress boundaries use explicit test doubles.
 Requests, schema, SQL, constraints and transactions are real.
 """
 
-# AI-GENERATED START: PostgreSQL API tests prepared with ChatGPT.
-
 import datetime as dt
 import importlib
 
@@ -64,7 +62,7 @@ def calendar_api(postgres_schema, db_users):
 
 
 def payload(**changes):
-    return {"date": str(today_local()), "status": "relapse", **changes}
+    return {"date": str(today_local()), "status": "sober", **changes}
 
 
 def test_create_list_details_and_progress_callback(calendar_api, db_users):
@@ -88,6 +86,16 @@ def test_duplicate_is_409_and_does_not_remove_original(calendar_api):
     assert response.json()["code"] == "ENTRY_ALREADY_EXISTS"
     assert client.get(URL, headers=HEADERS).json()["total"] == 1
     assert len(calls) == 1
+
+
+def test_create_more_than_48_hours_after_selected_date_is_rejected(calendar_api, calendar_db):
+    client, _, _, calls = calendar_api
+    old_date = today_local() - dt.timedelta(days=3)
+    response = client.post(URL, headers=HEADERS, json=payload(date=str(old_date)))
+    assert response.status_code == 403
+    assert response.json()["code"] == "ENTRY_WINDOW_EXPIRED"
+    assert calendar_db.scalar(text("SELECT count(*) FROM day_records")) == 0
+    assert calls == []
 
 
 def test_missing_session_and_other_user_are_rejected(calendar_api):
@@ -143,13 +151,13 @@ def test_unintegrated_progress_fails_closed_without_partial_write(
     assert calendar_db.scalar(text("SELECT count(*) FROM day_records")) == 0
 
 
-def test_old_entry_patch_returns_domain_error(calendar_api, calendar_db):
+def test_entry_date_past_48_hour_window_returns_domain_error(calendar_api, calendar_db):
     client, _, _, _ = calendar_api
     record_id = client.post(URL, headers=HEADERS, json=payload()).json()["record_id"]
     calendar_db.execute(
-        text("UPDATE day_records SET created_at=:old WHERE record_id=:id"),
+        text("UPDATE day_records SET date=:old WHERE record_id=:id"),
         {
-            "old": dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=49),
+            "old": today_local() - dt.timedelta(days=3),
             "id": record_id,
         },
     )
@@ -193,13 +201,3 @@ def test_recent_patch_updates_details_and_progress(calendar_api):
     assert response.json()["drinks"] == []
     assert response.json()["trigger_category"] is None
     assert len(calls) == 2
-
-# AI-GENERATED END
-
-
-def test_sober_creation_is_rejected_without_writes(calendar_api):
-    client, _, _, calls = calendar_api
-    response = client.post(URL, headers=HEADERS, json=payload(status="sober"))
-    assert response.status_code == 422
-    assert client.get(URL, headers=HEADERS).json()["total"] == 0
-    assert calls == []
