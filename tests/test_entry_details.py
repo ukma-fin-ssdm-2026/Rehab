@@ -281,9 +281,7 @@ def test_comment_not_accepted_for_other_categories(calendar_regression_data, tri
     assert response.json()["comment"] is None
 
 
-@pytest.mark.parametrize(
-    "status,trigger", [("sober", None), ("relapse", "stress")]
-)
+@pytest.mark.parametrize("status,trigger", [("sober", None), ("relapse", "stress")])
 def test_comment_is_cleared_after_status_or_trigger_change(
     calendar_regression_data, status, trigger
 ):

@@ -131,7 +131,9 @@ def _entries(counts, today):
                     date=today - dt.timedelta(days=1),
                     status=DayStatus.relapse,
                     trigger_category=category,
-                    comment="Приватне пояснення" if category == TriggerCategory.other else None,
+                    comment=(
+                        "Приватне пояснення" if category == TriggerCategory.other else None
+                    ),
                     created_at=dt.datetime(2026, 1, 1, tzinfo=dt.timezone.utc),
                 )
             )
@@ -184,7 +186,9 @@ def test_distribution_is_30_days_with_correct_shares_and_no_personal_data(
     assert shares == {"stress": 50.0, "holiday": 30.0, "social": 10.0, "other": 10.0}
     assert set(body) == {"period_start", "period_end", "total", "categories"}
     assert "user_id" not in response.text and "comment" not in response.text
-    assert all(set(row) == {"category", "count", "percentage"} for row in body["categories"])
+    assert all(
+        set(row) == {"category", "count", "percentage"} for row in body["categories"]
+    )
     assert "Приватне пояснення" not in response.text
 
 

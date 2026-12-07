@@ -7,7 +7,7 @@ info:
 
     Архітектура: Layered Monolith (ADR-001), СУБД PostgreSQL (ADR-002). Дані зберігаються
     в PostgreSQL (Neon у публічній версії).'
-  version: 1.0.0
+  version: 1.0.1
 paths:
   /api/v1/auth/register:
     post:
@@ -1124,7 +1124,6 @@ paths:
       tags:
       - Health
       summary: Health
-      description: Процес працює. До БД не звертається.
       operationId: health_health_get
       responses:
         '200':
@@ -1140,7 +1139,6 @@ paths:
       tags:
       - Health
       summary: Ready
-      description: 'Сервіс готовий: БД відповідає на SELECT 1.'
       operationId: ready_ready_get
       responses:
         '200':
@@ -1151,6 +1149,18 @@ paths:
                 additionalProperties: true
                 type: object
                 title: Response Ready Ready Get
+  /health/dependencies:
+    get:
+      tags:
+      - Health
+      summary: Dependency Health
+      operationId: dependency_health_health_dependencies_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
   /api/v1/admin/complaints:
     get:
       tags:
@@ -1236,7 +1246,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AdminComplaintOut'
+                $ref: '#/components/schemas/ComplaintDetail'
         '401':
           description: Відсутній або недійсний Bearer-токен
           content:
@@ -1444,8 +1454,6 @@ paths:
       tags:
       - Jobs
       summary: Run Reminders
-      description: Створює нагадування за поточну київську дату й обробляє поштову
-        чергу.
       operationId: run_reminders_internal_jobs_reminders_post
       parameters:
       - name: x-job-token
@@ -1491,6 +1499,11 @@ components:
   schemas:
     AdminComplaintList:
       properties:
+        counts:
+          additionalProperties:
+            type: integer
+          type: object
+          title: Counts
         items:
           items:
             $ref: '#/components/schemas/AdminComplaintOut'
@@ -1511,6 +1524,7 @@ components:
           title: Offset
       type: object
       required:
+      - counts
       - items
       - total
       - limit
@@ -1657,14 +1671,100 @@ components:
         decision:
           type: string
           enum:
+          - pending
           - approved
           - rejected
           title: Decision
+        comment:
+          anyOf:
+          - type: string
+            maxLength: 500
+          - type: 'null'
+          title: Comment
+        expected_event:
+          anyOf:
+          - type: integer
+            minimum: 0.0
+          - type: 'null'
+          title: Expected Event
       additionalProperties: false
       type: object
       required:
       - decision
       title: ComplaintDecision
+    ComplaintDetail:
+      properties:
+        complaint_id:
+          type: integer
+          title: Complaint Id
+        relationship_id:
+          type: integer
+          title: Relationship Id
+        reason:
+          type: string
+          title: Reason
+        support_comment_id:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Support Comment Id
+        status:
+          type: string
+          enum:
+          - pending
+          - approved
+          - rejected
+          title: Status
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        reviewed_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Reviewed At
+        reporter:
+          $ref: '#/components/schemas/ComplaintParty'
+        reported:
+          $ref: '#/components/schemas/ComplaintParty'
+        evidence:
+          anyOf:
+          - $ref: '#/components/schemas/ComplaintEvidence'
+          - type: 'null'
+        relationship_started:
+          type: string
+          format: date-time
+          title: Relationship Started
+        relationship_active:
+          type: boolean
+          title: Relationship Active
+        previous_complaints:
+          type: integer
+          title: Previous Complaints
+        history:
+          items:
+            $ref: '#/components/schemas/ReviewEvent'
+          type: array
+          title: History
+      type: object
+      required:
+      - complaint_id
+      - relationship_id
+      - reason
+      - support_comment_id
+      - status
+      - created_at
+      - reviewed_at
+      - reporter
+      - reported
+      - evidence
+      - relationship_started
+      - relationship_active
+      - previous_complaints
+      - history
+      title: ComplaintDetail
     ComplaintEvidence:
       properties:
         text:
@@ -1792,10 +1892,10 @@ components:
     EntryCreate:
       properties:
         status:
-          $ref: '#/components/schemas/DayStatus'
-          description: 'Статус дня: `sober` (тверезий) або `relapse` (зрив).'
-          examples:
-          - sober
+          type: string
+          const: relapse
+          title: Status
+          description: Новий запис створюється лише зі статусом relapse.
         trigger_category:
           anyOf:
           - $ref: '#/components/schemas/TriggerCategory'
@@ -1821,7 +1921,7 @@ components:
             maxLength: 2000
           - type: 'null'
           title: Comment
-          description: Необов'язковий коментар до запису.
+          description: Необов'язкове пояснення тригера other.
       additionalProperties: false
       type: object
       required:
@@ -1830,8 +1930,6 @@ components:
       title: EntryCreate
       description: Тіло запиту на створення відмітки дня (FR-001, FR-002).
       examples:
-      - date: '2026-10-07'
-        status: sober
       - date: '2026-10-07'
         status: relapse
         trigger_category: stress
@@ -2489,6 +2587,38 @@ components:
       - failed
       - unknown
       title: ReminderJobResult
+    ReviewEvent:
+      properties:
+        id:
+          type: integer
+          title: Id
+        admin:
+          type: string
+          title: Admin
+        at:
+          type: string
+          format: date-time
+          title: At
+        action:
+          type: string
+          enum:
+          - pending
+          - approved
+          - rejected
+          title: Action
+        comment:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Comment
+      type: object
+      required:
+      - id
+      - admin
+      - at
+      - action
+      - comment
+      title: ReviewEvent
     StatisticsOut:
       properties:
         period:
