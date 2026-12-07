@@ -2,6 +2,13 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/uk/1.1.0/), версії — [SemVer](https://semver.org/lang/uk/).
 
+## [Unreleased]
+
+### Refactoring
+
+- У `backend/app/stubs.py` винесено створення початкових записів із `reset()` до `_initial_entries()` (Extract Method, [PR №238](https://github.com/ukma-fin-ssdm-2026/Rehab/pull/238)).
+- У `frontend/src/config/api.ts` завершальні косі риски прибираються одним лінійним проходом (Substitute Algorithm, [PR №250](https://github.com/ukma-fin-ssdm-2026/Rehab/pull/250)).
+
 ## [1.0.1] - 2026-11-04
 
 ### Refactoring
