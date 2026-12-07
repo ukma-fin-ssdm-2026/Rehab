@@ -43,7 +43,7 @@ function setup(screen) {
   const module = { exports: {} };
   vm.runInNewContext(ts.transpileModule(fs.readFileSync(file, 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
-  }).outputText, { module, exports: module.exports, require: name => {
+  }).outputText, { module, exports: module.exports, Error, require: name => {
     assert.ok(name in imports, name);
     return imports[name];
   } });
