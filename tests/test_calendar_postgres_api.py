@@ -147,9 +147,9 @@ def test_old_entry_patch_returns_domain_error(calendar_api, calendar_db):
     client, _, _, _ = calendar_api
     record_id = client.post(URL, headers=HEADERS, json=payload()).json()["record_id"]
     calendar_db.execute(
-        text("UPDATE day_records SET created_at=:old WHERE record_id=:id"),
+        text("UPDATE day_records SET date=:old WHERE record_id=:id"),
         {
-            "old": dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=49),
+            "old": today_local() - dt.timedelta(days=3),
             "id": record_id,
         },
     )
@@ -193,6 +193,7 @@ def test_recent_patch_updates_details_and_progress(calendar_api):
     assert response.json()["drinks"] == []
     assert response.json()["trigger_category"] is None
     assert len(calls) == 2
+
 
 # AI-GENERATED END
 
