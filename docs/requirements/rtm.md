@@ -5,7 +5,7 @@
 | **US-001** | FR | Календар тверезості та створення запису про вживання | FR-001, FR-002 | PERF-001, REL-001 | Test-01: Створення запису «Випив» сьогодні<br>Test-02: Заборона відмітки майбутньої дати<br>Лаб 7: №1, №2, №3, №18, №20, №28, №40, №41 |
 | **US-002** | FR | Сповіщення ментора про зрив підопічного | FR-003, FR-015 | SEC-001 | Test-03: Зрив генерує сповіщення<br>Test-04: Перехід зі сповіщення<br>Лаб 7: №4, №5 |
 | **US-003** | FR | Перегляд фіксованих етапів тверезості | FR-004, FR-005 | USAB-001 | Test-05: Активний етап і прогрес<br>Test-06: Відображення виконаного етапу<br>Лаб 7: №6, №7, №8, №32 |
-| **US-004** | FR | Обробка скарг та модерація користувачів адміном | FR-010 | SEC-001 | Test-13: Рішення щодо скарги закриває пару<br>Лаб 7: №16, №26 |
+| **US-004** | FR | Розгляд скарг щодо менторства | FR-010 | SEC-001 | Test-13: схвалення завершує пару<br>Лаб 7: №16, №26<br>Черга, рішення, повторне відкриття: `tests/ui/admin_review.py` і `tests/test_complaints.py` |
 | **US-005** | FR | Порівняння серії з абсолютним рекордом | FR-006 | PERF-001 | Test-07: Перевищення рекорду автоматично оновлює значення<br>Лаб 7: №9, №10 |
 | **US-006** | FR | Аналітика категорій тригерів для адміна | FR-007 | SEC-001 | Test-08: Агреговані кількості й частки<br>Лаб 7: №11, №22, №23 |
 | **US-007** | FR | Створення й редагування запису протягом 48 годин від дати | FR-008 | SEC-001 | Test-09: Зміна до межі 48 годин<br>Test-10: HTTP 403 після межі<br>Лаб 7: №12, №13, №24, №25 |
@@ -82,13 +82,13 @@
 | FR-007 | Реалізовано; онлайн-приймання окремо | routers/admin.py; services/statistics.py | `tests/test_admin.py::test_distribution_is_30_days_with_correct_shares_and_no_personal_data` |
 | FR-008 | Реалізовано; онлайн-приймання окремо | routers/calendar_postgres.py; repositories/entries.py | `tests/test_entry_window_rules.py::test_entry_window_includes_exactly_48_elapsed_hours_across_dst` |
 | FR-009 | Реалізовано; онлайн-приймання окремо | routers/mentorship.py; services/mentorship.py | `tests/test_mentorship_api.py::test_private_code_and_normalized_idempotent_join` |
-| FR-010 | Реалізовано; онлайн-приймання окремо | routers/admin.py; services/complaints.py; services/mentorship.py | `tests/test_system_integration.py::test_full_relapse_support_complaint_flow` |
+| FR-010 | Реалізовано; онлайн-приймання окремо | frontend/src/app/admin; routers/admin.py; services/complaints.py; services/mentorship.py | `tests/test_system_integration.py::test_full_relapse_support_complaint_flow`; `tests/test_complaints.py` (порядок черги, рішення, повторне відкриття, конфлікти); `tests/ui/admin_review.py` (вебсценарій із тестовим API) |
 | FR-011 | Реалізовано; онлайн-приймання окремо | security.py; routers/auth.py; repositories/users.py | `tests/test_auth_postgres.py::test_logout_revokes_other_tokens_but_not_other_accounts` |
 | FR-012 | Код і автоматичні перевірки | routers/auth.py; services/auth.py; schemas/auth.py; frontend/src/app/register.tsx; frontend/src/app/login.tsx | `tests/test_auth_postgres.py`; `frontend/tests/auth-credential-forms.test.cjs` |
 | FR-013 | Код і автоматичні перевірки | security.py; routers/auth.py; frontend/src/auth/AuthProvider.tsx | `tests/test_auth_revocation.py`; `frontend/tests/auth-client-lifecycle.test.cjs`; `frontend/tests/auth-navigation.test.cjs` |
 | FR-014 | Код і автоматичні перевірки | routers/profile.py; services/profile.py; services/avatar.py; frontend/src/app/profile/ | `tests/test_profile_postgres_integration.py`; `tests/test_avatar_image.py`; `frontend/tests/style-consent.test.cjs` |
 | FR-015 | Код і автоматичні перевірки; фактична доставка job окремо | routers/notifications.py; routers/jobs.py; services/notifications.py; services/reminders.py; services/email_reminders.py; frontend/src/app/messages/; frontend/src/app/profile/notifications.tsx | `tests/test_notifications.py`; `tests/test_support_comments.py`; `tests/test_reminders.py`; `tests/test_email_reminders.py`; `frontend/tests/inbox.test.cjs` |
-| PERF-001 | Ціль не підтверджена на поточній версії | API/PostgreSQL | Історичний tests/performance/locustfile.py використовує demo-токен; потрібен новий JWT-прогін |
+| PERF-001 | Не пройдено в локальному прогоні з JWT 04.12.2026. Онлайн-результат не підтверджено. | API/PostgreSQL | [Кейси №18 і №30](../validation/test-plan.md#perf-001--локальний-прогін-з-jwt) |
 | SEC-001 | Реалізовано; перевіряються роль і активний зв’язок | security.py; services/mentorship.py | `tests/test_admin.py::test_admin_routes_for_user_and_mentor_return_403`; `tests/test_mentorship_foundation.py::test_only_active_mentor_can_read_mentee` |
 | SEC-002 | Реалізовано | services/auth.py; services/profile.py | `tests/test_auth.py::test_argon2_password_hash` |
 | REL-001 | Ціль, місячний uptime ще не виміряний | routers/health.py; PostgreSQL/хостинг | Перевірка /ready не замінює місячний моніторинг |
@@ -103,3 +103,5 @@
 ## Використання ШІ — оновлення документації
 
 Codex (OpenAI) використано для узгодження вимог, критеріїв і простежуваності з реалізацією. Агент прочитав відповідні файли й зауваження викладача, звірив локальні посилання та узгодженість requirements/test-plan/RTM; результати запусків зазначаються окремо з датою. Історичні результати не видаються за нові, людський взаємний огляд та ручне онлайн-приймання цим записом не підтверджуються. Команда переглядає зміни в PR перед злиттям. Джерела правил: [критерії курсу](https://ssdm-2026.cs-courses.org/midterm-evaluation.html), [політика ШІ](https://ssdm-2026.cs-courses.org/ai-policy.html).
+
+**Уточнення для цієї редакції.** Codex (GPT-6.2) допоміг знайти й зіставити перевірки для FR-010 та US-004 за назвами й сценаріями тестів, а також виправити статус PERF-001 за результатами локального прогону з JWT.
