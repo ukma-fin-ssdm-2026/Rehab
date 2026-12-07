@@ -1792,10 +1792,10 @@ components:
     EntryCreate:
       properties:
         status:
-          $ref: '#/components/schemas/DayStatus'
-          description: 'Статус дня: `sober` (тверезий) або `relapse` (зрив).'
-          examples:
-          - sober
+          type: string
+          const: relapse
+          title: Status
+          description: Новий запис створюється лише зі статусом relapse.
         trigger_category:
           anyOf:
           - $ref: '#/components/schemas/TriggerCategory'
@@ -1821,7 +1821,7 @@ components:
             maxLength: 2000
           - type: 'null'
           title: Comment
-          description: Необов'язковий коментар до запису.
+          description: Необов'язкове пояснення тригера other.
       additionalProperties: false
       type: object
       required:
@@ -1830,8 +1830,6 @@ components:
       title: EntryCreate
       description: Тіло запиту на створення відмітки дня (FR-001, FR-002).
       examples:
-      - date: '2026-10-07'
-        status: sober
       - date: '2026-10-07'
         status: relapse
         trigger_category: stress
