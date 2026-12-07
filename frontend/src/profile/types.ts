@@ -15,7 +15,7 @@ export interface ProfileContextValue {
   profile: ProfileOut | null;
   loading: boolean;
   error: string | null;
-  refreshProfile(): Promise<void>;
+  refreshProfile(updated?: ProfileOut): Promise<void>;
 }
 
 export interface ProfileUpdate {
