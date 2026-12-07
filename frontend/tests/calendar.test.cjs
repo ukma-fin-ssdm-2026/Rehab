@@ -160,8 +160,10 @@ test('status fields expose only relapse on creation and both statuses on edit', 
   const { StatusFields } = load('calendar/StatusFields.tsx', {
     'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' },
     '../components/visual/GlassCard': { GlassCard: 'Card' },
-    'react-native': { Pressable: 'Pressable', Text: 'Text', View: 'View' },
-    './rules': load('calendar/rules.ts'), './styles': { styles: {} },
+    'react-native': { Text: 'Text', View: 'View' },
+    // Згенеровано Codex за даними Марії.
+    '../components/ui/TapPressable': { Pressable: 'Pressable' },
+    './rules': load('calendar/rules.ts'), './styles': { useCalendarStyles: () => ({}) },
   });
   const nodes = node => !node || typeof node !== 'object' ? [] :
     Array.isArray(node) ? node.flatMap(nodes) : [node, ...nodes(node.props?.children)];
