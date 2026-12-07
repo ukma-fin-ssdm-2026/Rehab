@@ -22,7 +22,7 @@ PASSWORD = "integration-password-123"
 def stored_entry(calendar_db, registered_users):
     account, _ = registered_users[0]
     result = entries.create_entry(
-        calendar_db, account["user_id"], EntryCreate(date=today_local(), status="sober")
+        calendar_db, account["user_id"], EntryCreate(date=today_local(), status="relapse")
     )
     calendar_db.commit()
     return result
@@ -56,7 +56,7 @@ def test_signed_user_reads_persisted_calendar(
         authenticated_calendar.get(
             f"{URL}/{stored_entry.record_id}", headers=headers
         ).json()["status"]
-        == "sober"
+        == "relapse"
     )
 
 
@@ -128,7 +128,7 @@ def test_authenticated_calendar_write_runs_real_progress(
 ):
     _, headers = registered_users[0]
     response = authenticated_calendar.post(
-        URL, headers=headers, json={"date": str(today_local()), "status": "sober"}
+        URL, headers=headers, json={"date": str(today_local()), "status": "relapse"}
     )
     assert response.status_code == 201
     with Session(postgres_schema) as session:

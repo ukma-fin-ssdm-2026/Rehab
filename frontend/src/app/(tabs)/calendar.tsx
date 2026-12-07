@@ -141,7 +141,7 @@ export default function CalendarScreen() {
 
             const status = getDayStatus(date);
             const isToday = date === today;
-            const isSelected = date === selectedDate;
+            const isSelected = status !== 'empty' && date === selectedDate;
 
             return (
               <View key={date} style={styles.dayCell}>
@@ -151,11 +151,14 @@ export default function CalendarScreen() {
                       ? 'зрив'
                       : status === 'sober'
                         ? 'тверезий день'
-                        : 'без позначки'
+                        : 'недоступна дата'
                   }`}
+                  disabled={status === 'empty'}
+                  accessibilityState={{ disabled: status === 'empty' }}
                   onPress={() => setSelectedDate(date)}
                   style={[
                     styles.dayButton,
+                    status === 'empty' && styles.inactiveDay,
                     status === 'sober' && styles.soberDay,
                     status === 'relapse' && styles.relapseDay,
                     isToday && styles.today,
@@ -190,13 +193,9 @@ export default function CalendarScreen() {
           <View style={[styles.legendDot, styles.relapseDay]} />
           <Text style={styles.legendText}>{relapseName}</Text>
         </View>
-        <View style={styles.legendItem}>
-          <View style={[styles.legendDot, styles.emptyDot]} />
-          <Text style={styles.legendText}>Без позначки</Text>
-        </View>
       </View>
 
-      {available && <GlassCard style={styles.card}>
+      {mayCreate && <GlassCard style={styles.card}>
         <Text style={styles.cardTitle}>Обраний день</Text>
         <Text style={styles.selectedDate}>{selectedDate}</Text>
 
@@ -219,16 +218,12 @@ export default function CalendarScreen() {
           if (status === 'sober') {
             return (
               <Text style={styles.statusText}>
-                Тверезий день за правилами відстеження. Окремий запис не створено.
+                Статус: Тверезість
               </Text>
             );
           }
 
-          return (
-            <Text style={styles.secondary}>
-              Для цього дня немає позначки.
-            </Text>
-          );
+          return null;
         })()}
         {selectedEntry ? <Pressable style={styles.retryButton} onPress={() => router.push({
           pathname: '/entry/[record_id]', params: { record_id: selectedEntry.record_id },
@@ -406,11 +401,7 @@ const useStyles = createThemedStyles(theme => StyleSheet.create({
     height: 12,
     borderRadius: 4,
   },
-  emptyDot: {
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-  },
+  inactiveDay: { opacity: 0.35 },
   legendText: {
     color: theme.colors.muted,
     fontSize: 12,
