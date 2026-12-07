@@ -123,7 +123,7 @@ def test_corrected_record_disables_support_and_expired_edit_emits_nothing(flow):
     )
     assert response.status_code == 409
     db.expire_all()
-    db.get(DayRecord, record_id).created_at -= dt.timedelta(hours=49)
+    db.get(DayRecord, record_id).date -= dt.timedelta(days=3)
     db.commit()
     assert write(client, eh, "relapse", record_id).status_code == 403
     assert db.scalar(select(func.count()).select_from(Notification)) == 1

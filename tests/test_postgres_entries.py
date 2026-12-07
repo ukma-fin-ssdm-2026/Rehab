@@ -12,7 +12,8 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from backend.app.core.clock import today_local
+from backend.app.core.clock import BUSINESS_TIMEZONE, today_local
+from backend.app.db.models.entry import DayRecord
 from backend.app.core.config import get_database_url
 from backend.app.models import EntryCreate, EntryUpdate
 
@@ -65,8 +66,13 @@ def test_calendar_queries_filter_owner_dates_and_page(calendar_db, db_users):
     repo = repository()
     today = today_local()
     for day in range(3):
-        repo.create_entry(
-            calendar_db, db_users[0], entry_body(date=today - dt.timedelta(days=day))
+        calendar_db.add(
+            DayRecord(
+                user_id=db_users[0],
+                date=today - dt.timedelta(days=day),
+                status="relapse",
+                drinks=[],
+            )
         )
     other = repo.create_entry(calendar_db, db_users[1], entry_body())
     calendar_db.commit()
@@ -97,8 +103,11 @@ def test_exact_edit_window_and_original_creation_time(
         entry_body(status="relapse", trigger_category="social"),
     )
     calendar_db.commit()
-    instant = dt.datetime(2026, 10, 29, 12, tzinfo=dt.timezone.utc)
-    original = instant - dt.timedelta(seconds=elapsed)
+    midnight = dt.datetime.combine(
+        created.date, dt.time.min, BUSINESS_TIMEZONE
+    ).astimezone(dt.timezone.utc)
+    instant = midnight + dt.timedelta(seconds=elapsed)
+    original = midnight + dt.timedelta(hours=12)
     calendar_db.execute(
         text("UPDATE day_records SET created_at=:created WHERE record_id=:id"),
         {"created": original, "id": created.record_id},
@@ -138,10 +147,13 @@ def test_anonymous_relapse_source_only_includes_requested_period(calendar_db, db
     repo = repository()
     today = today_local()
     repo.create_entry(calendar_db, db_users[0], entry_body(status="relapse"))
-    repo.create_entry(
-        calendar_db,
-        db_users[1],
-        entry_body(date=today - dt.timedelta(days=30), status="relapse"),
+    calendar_db.add(
+        DayRecord(
+            user_id=db_users[1],
+            date=today - dt.timedelta(days=30),
+            status="relapse",
+            drinks=[],
+        )
     )
     calendar_db.commit()
     rows = repo.list_relapse_entries(calendar_db, today - dt.timedelta(days=29), today)
@@ -189,5 +201,6 @@ def test_get_db_rolls_back_failed_request(
     with pytest.raises(RuntimeError, match="request failed"):
         request.throw(RuntimeError("request failed"))
     assert calendar_db.scalar(text("SELECT count(*) FROM goals")) == 0
+
 
 # AI-GENERATED END
