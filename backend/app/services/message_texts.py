@@ -4,7 +4,7 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
-STYLES = ("formal", "humorous", "zen", "strict")
+STYLES = ("formal", "humorous", "zen", "strict", "winter")
 
 
 @lru_cache(maxsize=1)

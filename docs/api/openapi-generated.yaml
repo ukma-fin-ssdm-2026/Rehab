@@ -2355,6 +2355,7 @@ components:
           - humorous
           - zen
           - strict
+          - winter
           title: Message Style
       type: object
       required:
@@ -2399,6 +2400,7 @@ components:
             - humorous
             - zen
             - strict
+            - winter
           - type: 'null'
           title: Message Style
       additionalProperties: false

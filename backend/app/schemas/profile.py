@@ -9,7 +9,7 @@ from pydantic import (
     model_validator,
 )
 
-MessageStyle = Literal["formal", "humorous", "zen", "strict"]
+MessageStyle = Literal["formal", "humorous", "zen", "strict", "winter"]
 
 
 class ProfileOut(BaseModel):

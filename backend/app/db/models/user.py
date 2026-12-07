@@ -24,7 +24,7 @@ class User(Base):
             name="mentor_code_format",
         ),
         CheckConstraint(
-            "message_style IN ('formal','humorous','zen','strict')",
+            "message_style IN ('formal','humorous','zen','strict','winter')",
             name="message_style",
         ),
     )

@@ -78,7 +78,7 @@ def test_password_change_requires_current_password_and_safe_fields(payload):
         ProfilePasswordRequest.model_validate(payload)
 
 
-@pytest.mark.parametrize("style", ["formal", "humorous", "zen", "strict"])
+@pytest.mark.parametrize("style", ["formal", "humorous", "zen", "strict", "winter"])
 def test_preferences_accept_all_message_styles(style):
     assert ProfilePreferencesRequest(message_style=style).message_style == style
 
