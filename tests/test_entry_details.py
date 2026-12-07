@@ -16,7 +16,7 @@ def test_create_entry_with_one_drink(calendar_regression_data):
         URL,
         headers=data.headers,
         json={
-            "date": str(today_local() - dt.timedelta(days=2)),
+            "date": str(today_local()),
             "status": "relapse",
             "trigger_category": "other",
             "drinks": [{"type": "beer", "volume_ml": 330}],
@@ -40,7 +40,7 @@ def test_create_entry_with_multiple_drinks(calendar_regression_data):
         URL,
         headers=data.headers,
         json={
-            "date": str(today_local() - dt.timedelta(days=2)),
+            "date": str(today_local()),
             "status": "relapse",
             "trigger_category": "other",
             "drinks": [
@@ -65,7 +65,7 @@ def test_created_drinks_are_returned_by_get(calendar_regression_data):
     data = calendar_regression_data
     """GET повертає напої, збережені через POST."""
 
-    entry_date = str(today_local() - dt.timedelta(days=2))
+    entry_date = str(today_local())
 
     created = data.client.post(
         URL,
@@ -107,7 +107,7 @@ def test_old_entry_format_still_works(calendar_regression_data):
         URL,
         headers=data.headers,
         json={
-            "date": str(today_local() - dt.timedelta(days=2)),
+            "date": str(today_local()),
             "status": "relapse",
             "trigger_category": None,
         },
@@ -129,7 +129,7 @@ def test_invalid_drink_volume(volume, calendar_regression_data):
         URL,
         headers=data.headers,
         json={
-            "date": str(today_local() - dt.timedelta(days=2)),
+            "date": str(today_local()),
             "status": "relapse",
             "drinks": [{"type": "beer", "volume_ml": volume}],
         },
@@ -146,7 +146,7 @@ def test_invalid_drink_type(calendar_regression_data):
         URL,
         headers=data.headers,
         json={
-            "date": str(today_local() - dt.timedelta(days=2)),
+            "date": str(today_local()),
             "status": "relapse",
             "drinks": [{"type": "unknown", "volume_ml": 200}],
         },
@@ -163,7 +163,7 @@ def test_sober_day_cannot_contain_alcohol(calendar_regression_data):
         URL,
         headers=data.headers,
         json={
-            "date": str(today_local() - dt.timedelta(days=2)),
+            "date": str(today_local()),
             "status": "sober",
             "drinks": [{"type": "wine", "volume_ml": 150}],
         },
@@ -180,7 +180,7 @@ def test_sober_day_cannot_contain_trigger(calendar_regression_data):
         URL,
         headers=data.headers,
         json={
-            "date": str(today_local() - dt.timedelta(days=2)),
+            "date": str(today_local()),
             "status": "relapse",
         },
     )
@@ -212,7 +212,7 @@ def test_duplicate_date_returns_conflict(calendar_regression_data):
     """Другий запис на ту саму дату повертає 409."""
 
     payload = {
-        "date": str(today_local() - dt.timedelta(days=2)),
+        "date": str(today_local()),
         "status": "relapse",
         "drinks": [{"type": "beer", "volume_ml": 330}],
     }
@@ -249,7 +249,7 @@ def test_patch_to_sober_clears_drinks(calendar_regression_data):
         URL,
         headers=data.headers,
         json={
-            "date": str(today_local() - dt.timedelta(days=2)),
+            "date": str(today_local()),
             "status": "relapse",
             "drinks": [{"type": "beer", "volume_ml": 330}],
         },
@@ -276,7 +276,7 @@ def test_patch_to_sober_clears_drinks(calendar_regression_data):
 def test_comment_not_accepted_for_other_categories(calendar_regression_data, trigger):
     data = calendar_regression_data
     payload = {
-        "date": str(today_local() - dt.timedelta(days=2)),
+        "date": str(today_local()),
         "status": "relapse",
         "trigger_category": trigger,
         "comment": "Приватне пояснення",
@@ -297,7 +297,7 @@ def test_comment_is_cleared_after_status_or_trigger_change(
         URL,
         headers=data.headers,
         json={
-            "date": str(today_local() - dt.timedelta(days=2)),
+            "date": str(today_local()),
             "status": "relapse",
             "trigger_category": "other",
             "comment": "Приватне пояснення",
