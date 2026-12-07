@@ -25,7 +25,7 @@ test('calendar client keeps the API contract for list, detail, create and patch'
   } } });
   await api.listEntries('2026-10-01', '2026-10-31');
   await api.getEntry(8);
-  await api.createEntry({ date: '2026-10-29', status: 'sober', drinks: [], trigger_category: null, comment: null });
+  await api.createEntry({ date: '2026-10-29', status: 'relapse', drinks: [], trigger_category: null, comment: null });
   await api.updateEntry(8, { status: 'relapse', trigger_category: 'stress' });
   assert.equal(requests[0][0], '/calendar/entries?from=2026-10-01&to=2026-10-31&limit=100&offset=0');
   assert.equal(requests[1][0], '/calendar/entries/8');
@@ -34,13 +34,21 @@ test('calendar client keeps the API contract for list, detail, create and patch'
   assert.deepEqual(JSON.parse(requests[3][1].body), { status: 'relapse', trigger_category: 'stress' });
 });
 
-test('form allows sober and relapse without drinks, strips alcohol fields for sober', () => {
-  const { entryPayload } = load('calendar/rules.ts');
-  const draft = { date: '2026-10-29', status: 'sober', trigger_category: 'stress',
-    drinks: [{ type: 'beer', volume: '330' }], comment: ' note ' };
-  assert.deepEqual(plain(entryPayload(draft, '2026-10-01', '2026-10-29')),
-    { date: draft.date, status: 'sober', trigger_category: null, drinks: [], comment: 'note' });
-  assert.deepEqual(plain(entryPayload({ ...draft, status: 'relapse', drinks: [] }, '2026-10-01', '2026-10-29')).drinks, []);
+test('creation accepts only relapse and keeps a comment only for other', () => {
+  const { entryPayload, showTriggerComment } = load('calendar/rules.ts');
+  const draft = { date: '2026-10-29', status: 'relapse', trigger_category: 'other',
+    drinks: [], comment: ' note ' };
+  const payload = value => plain(entryPayload(value, '2026-10-01', '2026-10-29'));
+  assert.deepEqual(payload(draft),
+    { date: draft.date, status: 'relapse', trigger_category: 'other', drinks: [], comment: 'note' });
+  for (const trigger_category of [null, 'stress', 'holiday', 'social']) {
+    assert.equal(payload({ ...draft, trigger_category }).comment, null);
+    assert.equal(showTriggerComment('relapse', trigger_category), false);
+  }
+  assert.equal(showTriggerComment('relapse', 'other'), true);
+  assert.equal(showTriggerComment('sober', 'other'), false);
+  assert.throws(() => payload({ ...draft, status: 'sober' }));
+  assert.equal(payload({ ...draft, comment: '  ' }).comment, null);
 });
 
 test('form rejects impossible, future and pre-tracking dates, invalid volumes and long comments', () => {
@@ -52,7 +60,7 @@ test('form rejects impossible, future and pre-tracking dates, invalid volumes an
   for (const volume of ['', '0', '-1', '1.5', '1e3', 'abc']) {
     assert.throws(() => entryPayload({ ...draft, drinks: [{ type: 'beer', volume }] }, '2026-10-01', '2026-10-29'));
   }
-  assert.throws(() => entryPayload({ ...draft, comment: 'x'.repeat(2001) }, '2026-10-01', '2026-10-29'));
+  assert.throws(() => entryPayload({ ...draft, trigger_category: 'other', comment: 'x'.repeat(2001) }, '2026-10-01', '2026-10-29'));
 });
 
 test('48 hours is inclusive and a second later editing is forbidden', () => {
@@ -141,4 +149,32 @@ test('sober days use mint backgrounds and readable dark numbers', () => {
   assert.match(calendar, /status === 'sober' && styles\.soberDay,/);
   assert.match(calendar, /isSelected && styles\.selectedDayText,\s*status === 'sober' && styles\.soberDayText/);
   assert.match(calendar, /style=\{\[styles\.legendDot, styles\.soberDay\]\}/);
+});
+
+test('status fields expose only relapse on creation and both statuses on edit', () => {
+  const jsx = (type, props) => ({ type, props });
+  const { StatusFields } = load('calendar/StatusFields.tsx', {
+    'react/jsx-runtime': { jsx, jsxs: jsx, Fragment: 'Fragment' },
+    '../components/visual/GlassCard': { GlassCard: 'Card' },
+    'react-native': { Pressable: 'Pressable', Text: 'Text', View: 'View' },
+    './rules': load('calendar/rules.ts'), './styles': { styles: {} },
+  });
+  const nodes = node => !node || typeof node !== 'object' ? [] :
+    Array.isArray(node) ? node.flatMap(nodes) : [node, ...nodes(node.props?.children)];
+  const props = { status: 'relapse', trigger: null, disabled: false, onStatus() {}, onTrigger() {} };
+  const labels = mode => nodes(StatusFields({ ...props, mode })).filter(n => n.type === 'Pressable')
+    .slice(0, mode === 'create' ? 1 : 2).map(n => n.props.children.props.children);
+  assert.deepEqual(labels('create'), ['Випив']);
+  assert.deepEqual(labels('edit'), ['Тверезість', 'Випив']);
+});
+
+test('calendar dates outside tracking are disabled and comment visibility is conditional', () => {
+  const { dayStatus } = load('calendar/rules.ts');
+  assert.equal(dayStatus('2026-10-30', { status: 'relapse' }, '2026-10-01', '2026-10-29'), 'empty');
+  const calendar = fs.readFileSync(path.join(__dirname, '../src/app/(tabs)/calendar.tsx'), 'utf8');
+  assert.doesNotMatch(calendar, /без позначки|немає позначки/i);
+  assert.match(calendar, /disabled=\{status === 'empty'\}/);
+  const form = fs.readFileSync(path.join(__dirname, '../src/app/add-entry.tsx'), 'utf8');
+  assert.match(form, /showTriggerComment\(status, trigger\) && <GlassCard/);
+  assert.match(form, /useState<DayStatus>\('relapse'\)/);
 });
