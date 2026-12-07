@@ -1,6 +1,6 @@
 @startuml
 !pragma layout smetana
-title Rehab: PostgreSQL schema 0002_team_foundation
+title Rehab: PostgreSQL schema through 0004_complaint_history
 hide circle
 skinparam linetype ortho
 skinparam dpi 110
