@@ -75,13 +75,14 @@ def test_main_app_register_calendar_goal_stats_and_logout(main_api):
     entry = main_api.post(
         f"{API}/calendar/entries",
         headers=headers,
-        json={"date": today_local().isoformat(), "status": "sober"},
+        json={"date": today_local().isoformat(), "status": "relapse"},
     )
     assert entry.status_code == 201, entry.text
     entries = main_api.get(f"{API}/calendar/entries", headers=headers)
     assert entries.status_code == 200
     assert entries.json()["total"] == 1
     assert entries.json()["items"][0]["user_id"] == account["user_id"]
+    assert entries.json()["items"][0]["status"] == "relapse"
 
     goals = main_api.get(f"{API}/goals", headers=headers)
     assert goals.status_code == 200, goals.text
@@ -89,6 +90,8 @@ def test_main_app_register_calendar_goal_stats_and_logout(main_api):
     assert goals.json()["items"][0]["is_achieved"] is False
     stats = main_api.get(f"{API}/statistics", headers=headers)
     assert stats.status_code == 200, stats.text
+    assert stats.json()["relapse_days"] == 1
+    assert stats.json()["current_streak"] == 0
 
     assert main_api.post(f"{API}/auth/logout", headers=headers).status_code == 204
     assert main_api.get(f"{API}/auth/me", headers=headers).status_code == 401
@@ -106,7 +109,7 @@ def test_main_app_isolates_accounts_and_admin_revokes_session(
     entry = main_api.post(
         f"{API}/calendar/entries",
         headers=first_headers,
-        json={"date": today_local().isoformat(), "status": "sober"},
+        json={"date": today_local().isoformat(), "status": "relapse"},
     )
     assert entry.status_code == 201, entry.text
     other_entries = main_api.get(f"{API}/calendar/entries", headers=second_headers)
