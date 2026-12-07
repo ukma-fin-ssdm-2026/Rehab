@@ -25,7 +25,7 @@ export default function GoalsScreen() {
     : Math.min(data?.current_streak ?? 0, activeGoal);
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView winterBackdrop contentContainerStyle={styles.container}>
       <Text style={styles.eyebrow}>МАЛЕНЬКІ КРОКИ</Text>
       <Text style={styles.title}>Мої цілі</Text>
 

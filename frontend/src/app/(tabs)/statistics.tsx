@@ -33,7 +33,7 @@ export default function StatisticsScreen() {
   );
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView winterBackdrop contentContainerStyle={styles.container}>
       <Text style={styles.eyebrow}>ТВОЯ ДИНАМІКА</Text>
       <Text style={styles.title}>Статистика</Text>
       <Text style={styles.subtitle}>

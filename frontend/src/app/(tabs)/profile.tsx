@@ -76,7 +76,7 @@ export default function ProfileScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView winterBackdrop contentContainerStyle={styles.container}>
       <Text style={styles.eyebrow}>ТВІЙ ПРОСТІР</Text>
       <Text style={styles.title}>Профіль</Text>
       <GlassCard style={styles.card}>

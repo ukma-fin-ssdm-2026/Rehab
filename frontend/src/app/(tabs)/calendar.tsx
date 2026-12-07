@@ -94,7 +94,7 @@ export default function CalendarScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView winterBackdrop contentContainerStyle={styles.container}>
       <Text style={styles.title}>Календар</Text>
       <Text style={styles.subtitle}>
         Відстежуй свій прогрес день за днем

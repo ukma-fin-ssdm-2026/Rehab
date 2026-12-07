@@ -36,7 +36,7 @@ export function SupportPanel({ messageStyle = 'formal', onReport }: {
     } catch { setCopyStatus('Виділіть і скопіюйте код вручну.'); }
   }
 
-  return <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
+  return <ScrollView winterBackdrop contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
     <Text style={styles.eyebrow}>ТИ НЕ САМА</Text>
     <Text style={styles.title}>Підтримка</Text>
     <Text style={styles.subtitle}>Тут можна бути поруч з іншими та отримувати підтримку на своєму шляху.</Text>
