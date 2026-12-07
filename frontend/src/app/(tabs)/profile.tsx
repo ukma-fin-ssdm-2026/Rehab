@@ -1,6 +1,7 @@
 // Згенеровано Codex за даними Марії.
 import { ScreenScrollView as ScrollView } from '../../components/visual/ScreenScrollView';
 import { GlassCard } from '../../components/visual/GlassCard';
+import { WinterSticker } from '../../components/visual/WinterSticker';
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
@@ -80,11 +81,14 @@ export default function ProfileScreen() {
       <Text style={styles.eyebrow}>ТВІЙ ПРОСТІР</Text>
       <Text style={styles.title}>Профіль</Text>
       <GlassCard style={styles.card}>
-        {profile ? <AvatarView profile={profile} /> : (
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{user?.name?.charAt(0).toUpperCase() ?? 'R'}</Text>
-          </View>
-        )}
+        <View style={theme.id === 'winter' && styles.winterAvatar}>
+          {profile ? <AvatarView profile={profile} /> : (
+            <View style={styles.avatar}>
+              <Text style={styles.avatarText}>{user?.name?.charAt(0).toUpperCase() ?? 'R'}</Text>
+            </View>
+          )}
+          <WinterSticker name="hat" style={styles.avatarHat} />
+        </View>
         <Text style={styles.name}>{profile?.name ?? user?.name ?? 'Завантаження…'}</Text>
         <Text style={styles.nickname}>@{profile?.nickname ?? user?.nickname ?? ''}</Text>
         <Text style={styles.email}>{profile?.email ?? user?.email ?? ''}</Text>
@@ -156,6 +160,9 @@ const useStyles = createThemedStyles(theme => StyleSheet.create({
   title: { fontSize: 30, fontWeight: '400', color: theme.colors.text },
   card: { ...theme.effects.card, alignItems: 'center', gap: 10, borderWidth: 1, borderColor: theme.colors.border,
     borderRadius: 20, backgroundColor: theme.colors.surface, padding: 24 },
+  winterAvatar: { paddingTop: 10 },
+  avatarHat: { position: 'absolute', width: 47, height: 47, right: -14, top: -9,
+    transform: [{ rotate: '10deg' }] },
   avatar: { width: 70, height: 70, borderRadius: 25, backgroundColor: theme.colors.accent,
     alignItems: 'center', justifyContent: 'center' },
   avatarText: { color: theme.colors.text, fontSize: 30, fontWeight: '400' },

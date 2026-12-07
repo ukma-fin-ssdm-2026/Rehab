@@ -9,7 +9,7 @@ export function WinterTabBackdrop() {
   const { height } = useWindowDimensions();
 
   return (
-    <View pointerEvents="none" accessible={false} accessibilityElementsHidden
+    <View pointerEvents="none" accessible={false} accessibilityElementsHidden aria-hidden={true}
       importantForAccessibility="no-hide-descendants" testID="winter-tab-backdrop"
       style={styles.backdrop}>
       <LinearGradient colors={['#162730', '#0C1624', '#121B28']}

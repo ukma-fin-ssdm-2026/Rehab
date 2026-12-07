@@ -1,6 +1,7 @@
 // Згенеровано Codex за даними Марії.
 import { ScreenScrollView as ScrollView } from '../../components/visual/ScreenScrollView';
 import { GlassCard } from '../../components/visual/GlassCard';
+import { WinterSticker } from '../../components/visual/WinterSticker';
 import { useProfile } from '../../profile/ProfileProvider';
 import { useMessageText } from '../../messages/useMessageText';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
@@ -49,33 +50,36 @@ export default function GoalsScreen() {
       {data && !loading && !error && (
         <>
           {activeGoal !== null ? (
-            <GlassCard style={styles.activeCard}>
-              <View style={styles.activeBadge}>
-                <Text style={styles.activeBadgeText}>ПОТОЧНИЙ ЕТАП</Text>
-              </View>
-              <Text style={styles.activeTitle}>
-                {GOAL_LABELS[activeGoal]} тверезості
-              </Text>
-              <Text style={styles.activeDescription}>
-                {motivation}
-              </Text>
-              <View style={styles.progressTrack}>
-                <View
-                  style={[
-                    styles.progressFill,
-                    {
-                      width: `${Math.min(
-                        100,
-                        (progress / activeGoal) * 100,
-                      )}%`,
-                    },
-                  ]}
-                />
-              </View>
-              <Text style={styles.progressLabel}>
-                {progress} із {activeGoal} днів
-              </Text>
-            </GlassCard>
+            <View style={theme.id === 'winter' && styles.winterStage}>
+              <GlassCard style={styles.activeCard}>
+                <View style={styles.activeBadge}>
+                  <Text style={styles.activeBadgeText}>ПОТОЧНИЙ ЕТАП</Text>
+                </View>
+                <Text style={styles.activeTitle}>
+                  {GOAL_LABELS[activeGoal]} тверезості
+                </Text>
+                <Text style={styles.activeDescription}>
+                  {motivation}
+                </Text>
+                <View style={styles.progressTrack}>
+                  <View
+                    style={[
+                      styles.progressFill,
+                      {
+                        width: `${Math.min(
+                          100,
+                          (progress / activeGoal) * 100,
+                        )}%`,
+                      },
+                    ]}
+                  />
+                </View>
+                <Text style={styles.progressLabel}>
+                  {progress} із {activeGoal} днів
+                </Text>
+              </GlassCard>
+              <WinterSticker name="santa" style={styles.santa} />
+            </View>
           ) : (
             <GlassCard style={styles.successCard}>
               <Text style={styles.successIcon}>★</Text>
@@ -172,6 +176,8 @@ const useStyles = createThemedStyles(theme => StyleSheet.create({
     color: theme.colors.muted,
     marginTop: -10,
   },
+  winterStage: { paddingTop: 49 },
+  santa: { position: 'absolute', top: -5, right: 14, width: 95, height: 69 },
   activeCard: { ...theme.effects.card,
     backgroundColor: theme.colors.hero,
     borderRadius: 22,
