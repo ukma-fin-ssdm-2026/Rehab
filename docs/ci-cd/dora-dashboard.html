@@ -29,9 +29,21 @@ footer{margin-top:20px;font-size:13px;color:var(--muted)}a{color:#146d86}
 <body>
 <main>
 <header>
-<div><h1>DORA / CI Rehab</h1><p>Лабораторна робота 10 · 27.10–16.11.2026 · UTC</p></div>
+<div><h1>DORA / CI Rehab</h1><p>Лабораторна робота 10 · історичний період 27.10–16.11.2026 та оновлення 18.11–08.12.2026 · UTC</p></div>
 <div class="badge">Навчальні CI-проксі</div>
 </header>
+<section class="panel" aria-label="Оновлений період 18 листопада — 8 грудня 2026" style="margin:18px 0">
+<h2>Оновлення · 18.11–08.12.2026</h2>
+<p>Окремі 25 запусків CI Pipeline на <code>main</code>; історичні картки та графіки нижче лишаються для періоду 27.10–16.11.</p>
+<div class="grid">
+<article class="card"><div class="label">Успішні запуски / тиждень</div><div class="value">7,00</div><div class="sub">21 із 25 успішні</div></article>
+<article class="card"><div class="label">Change fail rate</div><div class="value">16%</div><div class="sub">4/25 завершених запусків CI</div></article>
+<article class="card"><div class="label">Lead time · медіана</div><div class="value">0,50 год</div><div class="sub">n=21; середнє 3,89 год</div></article>
+<article class="card"><div class="label">Відновлення</div><div class="value">2 год 13 хв</div><div class="sub">від #745 до наступного зеленого #758</div></article>
+</div>
+<p>Черга цілого запуску: медіана 9 с. Виконання цілого запуску: медіана 5 хв 01 с. Невдалі запуски #745, #747, #751 і #752 передували тестовому виправленню PR #318; запуски #758 і #765 успішні.</p>
+<p>Це навчальні CI-проксі. <a href="./metrics-followup-2026-11-18_2026-12-08.md">Первинні дані, всі 25 запусків і методика розрахунку</a>.</p>
+</section>
 <section class="grid" aria-label="Основні метрики">
 <article class="card"><div class="label">Зелені коміти / тиждень</div><div class="value">17,67 / 17,00</div><div class="sub">CI Pipeline / CI + Code Quality</div></article>
 <article class="card"><div class="label">Lead time · медіана</div><div class="value">1,44 / 1,33 год</div><div class="sub">CI Pipeline / CI + Code Quality</div></article>
