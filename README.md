@@ -227,7 +227,7 @@ Rehab/
 
 Документація організована за окремими напрямами: вимоги, архітектура, API, якість коду, тестування, валідація, рефакторинг і розгортання. Такий підхід забезпечує простежуваність між проєктними рішеннями, реалізацією й перевірками.
 
-## 5. Документація лабораторних робіт (Labs 1–8)
+## 5. Документація лабораторних робіт (Labs 1–10)
 
 У таблиці зібрано основні результати лабораторних робіт і відповідні матеріали репозиторію.
 
@@ -241,6 +241,8 @@ Rehab/
 | **Lab 06 — Тестування та налагодження** | [Testing Strategy](docs/testing/testing-strategy.md), [Debugging Log](docs/testing/debugging-log.md), [Tests](tests/), [CI Results](https://github.com/ukma-fin-ssdm-2026/Rehab/actions/workflows/ci.yml) |
 | **Lab 07 — Планування тестування та взаємні огляди** | [Тест-план](docs/validation/test-plan.md), [Журнал взаємного огляду](docs/validation/review-log.md), [Перевірка простежуваності](docs/validation/traceability-check.md) |
 | **Lab 08 — Рефакторинг та управління релізами** | [Звіт SonarQube, рефакторинги й регресія](docs/refactoring/sonarcloud-report.md), [Скриншоти до/після](docs/refactoring/screenshots/README.md), [CHANGELOG](CHANGELOG.md), [Тег v1.0.1](https://github.com/ukma-fin-ssdm-2026/Rehab/tree/v1.0.1) |
+| **Lab 09 — Надійність** | [Звіт про надійність](docs/reliability/reliability-report.md), [Scavenger Hunt](docs/reliability/scavenger-hunt.md) |
+| **Lab 10 — CI/CD і DORA** | [Підсумок DORA](docs/ci-cd/dora-summary.md), [Дашборд](docs/ci-cd/dora-dashboard.html), [План покращень](docs/ci-cd/improvement-plan.md) |
 
 Матеріали лабораторних робіт та посилання на індивідуальні демонстраційні відео розміщуються в каталозі [Labs/](Labs/).
 
@@ -513,7 +515,7 @@ npm run export:web
 | CI Pipeline | [GitHub Actions](https://github.com/ukma-fin-ssdm-2026/Rehab/actions/workflows/ci.yml) |
 | Аналіз якості коду | [SonarQube Cloud](https://sonarcloud.io/project/overview?id=ukma-fin-ssdm-2026_Rehab) |
 | Результати Lab 08 | [Звіт, рефакторинги, регресія та бонуси](docs/refactoring/sonarcloud-report.md) |
-| Журнал змін і реліз | [CHANGELOG.md](CHANGELOG.md), [git-тег v1.0.1](https://github.com/ukma-fin-ssdm-2026/Rehab/tree/v1.0.1) |
+| Журнал змін і реліз | [CHANGELOG.md](CHANGELOG.md), [реліз v1.1.0](https://github.com/ukma-fin-ssdm-2026/Rehab/releases/tag/v1.1.0) |
 | API-документація | [Swagger UI](https://ukma-fin-ssdm-2026.github.io/Rehab/) |
 | Інструкція запуску | [setup_and_run.md](setup_and_run.md) |
 | Командний статут | [TeamCharter.md](TeamCharter.md) |
@@ -551,3 +553,5 @@ npm run export:web
 Codex (OpenAI) використано для перевірки актуальності тексту, посилань і джерел результатів. Агент прочитав відповідні файли й зауваження викладача, звірив локальні посилання та узгодженість requirements/test-plan/RTM; результати запусків зазначаються окремо з датою. Історичні результати не видаються за нові, людський взаємний огляд та ручне онлайн-приймання цим записом не підтверджуються. Команда переглядає зміни в PR перед злиттям. Джерела правил: [критерії курсу](https://ssdm-2026.cs-courses.org/midterm-evaluation.html), [політика ШІ](https://ssdm-2026.cs-courses.org/ai-policy.html).
 
 **Уточнення для цієї редакції.** Codex (GPT-6.2) допоміг звірити назви вкладок із маршрутизацією адмінки та перенести посилання на опис проєкту до Lab 01 за умовою курсу.
+
+**Уточнення для цієї редакції.** Codex (GPT-6.2) перевірив посилання на артефакти Лаб 9–10 та тег актуального релізу.

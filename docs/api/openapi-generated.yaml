@@ -7,7 +7,7 @@ info:
 
     Архітектура: Layered Monolith (ADR-001), СУБД PostgreSQL (ADR-002). Дані зберігаються
     в PostgreSQL (Neon у публічній версії).'
-  version: 1.0.1
+  version: 1.1.0
 paths:
   /api/v1/auth/register:
     post:
