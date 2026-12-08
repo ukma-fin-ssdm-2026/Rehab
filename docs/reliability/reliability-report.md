@@ -204,3 +204,8 @@ python -m pytest tests/test_email_reminders.py -v
 Маршрут `GET /health/dependencies` перевіряє PostgreSQL (`SELECT 1`) і доступність Gmail API через офіційний Discovery API (`GET`, тайм-аут 3 с). Якщо обидві залежності доступні, повертається HTTP 200 зі статусом `healthy`; за відмови хоча б однієї — HTTP 503 зі статусом `unhealthy` і окремими станами `database` та `gmail_api`. Відповідь не містить секретів чи деталей винятків. Маршрути `/health` і `/ready` не змінено. Перевірка Gmail підтверджує доступність публічного API, але не чинність OAuth-токена чи успіх надсилання листа.
 
 Докази: `backend/app/routers/health.py`, `tests/reliability/test_health_dependencies.py` (7 тестів, зокрема ін'єкції `OperationalError`, тайм-ауту Gmail API та HTTP-помилки). GitHub Actions PR №260 завершилися успішно: CI Pipeline, Code Quality, Dependency Audit і Lab07 Traceability.
+
+
+## Подальше уточнення — 08.12.2026
+
+[PR №318](https://github.com/ukma-fin-ssdm-2026/Rehab/pull/318) виправив календарні тести, щоб вони відповідали чинному правилу FR-008 про межу 48 годин. PR змінював тестові файли; прикладний код не змінювався. Після злиття [CI Pipeline на `main`](https://github.com/ukma-fin-ssdm-2026/Rehab/actions/runs/47939674189) завершився успішно; наступний CI після релізу v1.1.0 теж зелений ([run #765](https://github.com/ukma-fin-ssdm-2026/Rehab/actions/runs/48047693041)). Це підтверджує проходження наявних автоматизованих перевірок на відповідних комітах, але не є новим аудитом усіх сценаріїв надійності. Історичний звіт, ризики та результати попередніх запусків вище збережено.
