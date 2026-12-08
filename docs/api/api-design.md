@@ -20,7 +20,7 @@
 | Complaints | POST /complaints |
 | Admin | GET /admin/complaints, /admin/complaints/{complaint_id}, /admin/overview, /admin/trigger-distribution; PATCH /admin/complaints/{complaint_id} |
 
-`GET /health` перевіряє процес, `GET /ready` — доступність БД. Службовий `POST /internal/jobs/reminders` не має префікса `/api/v1`, захищений `X-Job-Token`, не JWT; параметрів довільної дати чи адресата немає.
+`GET /health` перевіряє процес, `GET /ready` — доступність БД. `GET /health/dependencies` перевіряє PostgreSQL і доступність Gmail Discovery API. Відповідь містить стани `database` і `gmail_api`: 200, якщо обидві залежності доступні, або 503, якщо хоча б одна недоступна. Перевірка доступності Gmail API окрема від перевірки OAuth і фактичної доставки листа. Службовий `POST /internal/jobs/reminders` не має префікса `/api/v1`, захищений `X-Job-Token`, не JWT; параметрів довільної дати чи адресата немає.
 
 ## Авторизація та приватність
 
@@ -68,7 +68,7 @@ Job після 20:00 Europe/Kyiv створює одне внутрішнє на
 
 Для `GET /ready` відповідь `503` підтверджена кодом і `tests/test_health.py::test_ready_returns_503_without_leaking_connection_string`. В OpenAPI задекларовано схему `ErrorResponse` для цього статусу.
 
-Таблиця отримана з OpenAPI поточного коду; вказує задекларовані статуси, не замінює виконання негативних тестів.
+У таблиці наведено задекларовані в OpenAPI статуси. Для `/health/dependencies` схема декларує 200, а код також повертає 503 за недоступності залежності.
 
 | Метод | Шлях | Статуси OpenAPI |
 |---|---|---|
@@ -105,6 +105,7 @@ Job після 20:00 Europe/Kyiv створює одне внутрішнє на
 | GET | `/api/v1/statistics` | 200, 401, 422 |
 | GET | `/health` | 200 |
 | GET | `/ready` | 200, 503 |
+| GET | `/health/dependencies` | 200 |
 | GET | `/api/v1/admin/complaints` | 200, 401, 403, 422 |
 | GET | `/api/v1/admin/complaints/{complaint_id}` | 200, 401, 403, 404, 422 |
 | PATCH | `/api/v1/admin/complaints/{complaint_id}` | 200, 401, 403, 404, 409, 422 |
@@ -120,3 +121,5 @@ Codex (OpenAI) використано для звірки API-опису з Fast
 **Уточнення для цієї редакції.** Codex (GPT-6.2) допоміг описати GET і PATCH для скарг. Поля й обмеження звірено зі схемами Pydantic та OpenAPI, а переходи й конфлікти — із сервісом скарг. Поведінку `/ready` при недоступній БД звірено з маршрутом і тестом.
 
 Codex (GPT-6.2) допоміг звірити статуси POST календаря та GET /ready з FastAPI і перегенерувати контракт OpenAPI.
+
+**Уточнення для цієї редакції.** Codex (GPT-6.2) звірив описи перевірок процесу, БД і Gmail із маршрутом FastAPI та звірив згенерований OpenAPI з публічною схемою.
